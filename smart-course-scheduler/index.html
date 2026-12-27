@@ -5105,12 +5105,6 @@
             safeSetStorage("lastRegisteredStudentId", authResponse.name + (teacherFlag ? "-teacher" : ""));
             safeSetStorage("lastTypedStudentId", authResponse.name + (teacherFlag ? "-teacher" : ""));
 
-            if (authResponse.isAutoCompleted) {
-                showToast(currentLang === 'zh' 
-                    ? "🔍 已自動辨識唯一學生：" + authResponse.name 
-                    : "🔍 Auto-identified student: " + authResponse.name, "info");
-            }
-
             renderPricingData(cachedPricingData, window.currentStudentAllowedCourses);
             if (typeof updateTimetableInteractiveState === "function") updateTimetableInteractiveState();
 
@@ -5140,12 +5134,15 @@
         }
 
         if (teacherFlag) {
+            if (!currentTeacherAdminPassword) {
+                showToast(currentLang === 'zh' ? "教師模式需要先登入老師管理控制台。" : "Please log in to the Teacher Admin Console before using teacher mode.", "warning");
+                return;
+            }
             proceedToStep2({
                 success: true,
                 name: cleanName,
                 email: "teacher",
-                allowedCourses: "",
-                isAutoCompleted: false
+                allowedCourses: ""
             });
             return;
         }
@@ -5215,6 +5212,7 @@
             clientTime: getClientLocalTimeStr(),
             clientTimezone: getClientLocalTimezone()
         };
+        if (_teacherMode) formData.adminToken = currentTeacherAdminPassword;
 
         var submitBtn = document.getElementById("submitBtn");
         var originalBtnHtml = submitBtn.innerHTML;
@@ -5246,9 +5244,6 @@
                 setTimeout(function() {
                     loadTeacherTimetable(true);
                     preloadStudentDataInBackground(_rawName, true);
-                    google.script.run.withFailureHandler(function(err) {
-                        console.warn("processPostSignupInBackground failed:", err);
-                    }).processPostSignupInBackground(formData);
                 }, 100);
 
             }).withFailureHandler(function(err) {
@@ -8092,7 +8087,7 @@ function saveStudentSettings() {
         google.script.run.withSuccessHandler(function(res) {
             hideAdminMask();
             if (res && res.success) {
-                showToast(currentLang === 'zh' ? "✅ 全面排課、行事曆與帳單同步已成功完成！" : "✅ Full schedule, calendar, and billing sync completed!", "success");
+                showToast(currentLang === 'zh' ? "✅ 排課與帳單同步已完成，行事曆會在背景更新。" : "✅ Schedule and billing synced. The calendar will update in the background.", "success");
                 switchToTeacherAdminView();
                 refreshPage();
             } else {
