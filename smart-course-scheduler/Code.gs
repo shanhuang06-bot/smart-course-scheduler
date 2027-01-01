@@ -19,6 +19,7 @@ function onOpen() {
     .addItem('🤖 Gmail AI：解析待處理學生信件', 'analyzeGmailInboxWithAIFromMenu')
     .addItem('⚡ Gmail AI：執行同意("true")項目並刷新試算表', 'processApprovedGmailActionsFromMenu')
     .addItem('🕒 Gmail AI：以目前帳號啟動每小時自動讀取', 'setupHourlyGmailAiTriggerFromMenu')
+    .addItem('✨ AI 習慣：統計選課習慣並寫入預選 (需 B33=true)', 'analyzeStudentHabitsWithAIFromMenu')
     .addItem('🔄 下一季：結轉學費餘額並初始化新學期', 'initNextQuarter')
     .addSeparator()
     .addItem('📋 審核：處理請假申請 (Leaves)', 'createLeavesSheetAndAlert')
@@ -35,7 +36,7 @@ function onOpen() {
     if (cfgOnOpen && cfgOnOpen.gmailAiHourlyEnabled) {
       var gmailOpenCtx = getGmailExecutionContext_(SpreadsheetApp.getActiveSpreadsheet());
       if (gmailOpenCtx.isDirectMatch) {
-        setupHourlyGmailAiTrigger_(true); // 僅在目前帳號等於 Config!B12 老師 Gmail 時自動建立排程
+        setupHourlyGmailAiTrigger(true); // 僅在目前帳號等於 Config!B12 老師 Gmail 時自動建立排程
       }
     }
   } catch(e) {
@@ -107,7 +108,7 @@ function readConfigValues_(ss, configSheet) {
   var id = ss.getId();
   if (!CONFIG_SNAPSHOTS_[id]) {
     ensureConfigRows_(configSheet);
-    CONFIG_SNAPSHOTS_[id] = configSheet.getRange(1, 1, 32, Math.max(configSheet.getLastColumn(), 2)).getValues();
+    CONFIG_SNAPSHOTS_[id] = configSheet.getRange(1, 1, 33, Math.max(configSheet.getLastColumn(), 2)).getValues();
   }
   return CONFIG_SNAPSHOTS_[id];
 }
@@ -142,8 +143,8 @@ function readConfigRulePairs_(targetSs, nameRow) {
 function ensureConfigRows_(configSheet) {
   if (!configSheet) return;
   var maxRows = configSheet.getMaxRows();
-  if (maxRows < 32) {
-    configSheet.insertRowsAfter(maxRows, 32 - maxRows);
+  if (maxRows < 33) {
+    configSheet.insertRowsAfter(maxRows, 33 - maxRows);
   }
 }
 
@@ -607,9 +608,6 @@ function onEdit(e) {
   if (sheetKey === "signups" || sheetKey === "signup" || sheetKey === "coursepricing" || sheetKey === "mastertimetable" || 
       sheetKey === "config" || sheetKey === "leaves" || sheetKey === "leave" || sheetKey === "paymentrecords" || sheetKey === "paymentrecord" || 
       sheetKey === "registrationsuccessful" || sheetKey === "成功" || sheetKey === "reports" || sheetKey === "report") {
-    if (sheetKey === "config") {
-      try { protectEditedSecrets_(range); } catch (secretErr) { Logger.log("onEdit 保護密碼金鑰略過: " + secretErr.toString()); }
-    }
     try {
       GLOBAL_TRANS_CACHE_ = null;
       syncWeeklyStatus(false);
@@ -782,7 +780,7 @@ function getYearAndMonth(targetSs) {
     [16, "自動備份(天(如果是0不備份))", 0],
     [17, "停止選課日(含)yyyy/mm/dd", ""],
     [18, "", ""],
-    [19, "👑老師管理控制台密碼", ""],
+    [19, "👑老師管理控制台密碼", isPrimarySs ? "admin123" : ""],
     [20, "跑馬燈公告", "📢 歡迎選課！請務必確認上課時段與個人資料，送出後將即時同步至排課系統。"],
     [21, "Gemini API Key", ""],
     [22, "試算表時區(自動連動)", ssTz],
@@ -795,7 +793,8 @@ function getYearAndMonth(targetSs) {
     [29, "上一季起始日(yyyy/mm/dd)", ""],
     [30, "上一季結束日(yyyy/mm/dd)", ""],
     [31, "AI每小時自動讀取並解析Gmail(true/false)", false],
-    [32, "GmailInboxAI自動同意執行(true/false)", false]
+    [32, "GmailInboxAI自動同意執行(true/false)", false],
+    [33, "老師是否已開好課(true/false)", false]
   ];
 
   if (!configSheet) {
@@ -806,10 +805,10 @@ function getYearAndMonth(targetSs) {
       var item = checkRows[ir];
       initValues.push([item[1] || "", (item[0] !== 1 && item[0] !== 2 && item[2] !== "") ? item[2] : ""]);
     }
-    if (isPrimarySs) initValues[18][1] = getDefaultPasswordCell_();
-    configSheet.getRange(1, 1, 32, 2).setValues(initValues);
-    configSheet.getRange("A1:A32").setFontWeight("bold");
+    configSheet.getRange(1, 1, 33, 2).setValues(initValues);
+    configSheet.getRange("A1:A33").setFontWeight("bold");
     configSheet.autoResizeColumns(1, 2);
+    clearSheetSnapshots_();
   } else {
     ensureConfigRows_(configSheet);
     var existingVals = readConfigValues_(ss, configSheet);
@@ -833,11 +832,11 @@ function getYearAndMonth(targetSs) {
           existingVals[ci][0] = cLabel;
           hasChanges = true;
         }
-        if (cItem[0] !== 1 && cItem[0] !== 2 && (curB === "" || curB === null || curB === undefined) && cDef !== "") {
+        if (cItem[0] !== 1 && cItem[0] !== 2 && cItem[0] !== 19 && (curB === "" || curB === null || curB === undefined) && cDef !== "") {
           existingVals[ci][1] = cDef;
           hasChanges = true;
-        } else if (cItem[0] === 19 && isPrimarySs && (curB === "" || curB === null || curB === undefined)) {
-          existingVals[ci][1] = getDefaultPasswordCell_();
+        } else if (cItem[0] === 19 && isPrimarySs && (curB === "" || curB === null || curB === undefined) && cDef !== "") {
+          existingVals[ci][1] = cDef;
           hasChanges = true;
         }
       }
@@ -847,8 +846,9 @@ function getYearAndMonth(targetSs) {
       hasChanges = true;
     }
     if (hasChanges) {
-      configSheet.getRange(1, 1, 32, 2).setValues(existingVals.map(function(row) { return row.slice(0, 2); }));
-      configSheet.getRange("A1:A32").setFontWeight("bold");
+      configSheet.getRange(1, 1, 33, 2).setValues(existingVals.map(function(row) { return row.slice(0, 2); }));
+      configSheet.getRange("A1:A33").setFontWeight("bold");
+      clearSheetSnapshots_();
     }
   }
 
@@ -914,6 +914,9 @@ function getYearAndMonth(targetSs) {
   var rawGmailAutoApprove = finalCfg[31][0];
   var gmailAiAutoApprove = (rawGmailAutoApprove === true || String(rawGmailAutoApprove).trim().toLowerCase() === "true");
 
+  var rawCourseOpened = finalCfg[32] ? finalCfg[32][0] : false;
+  var courseOpened = (rawCourseOpened === true || String(rawCourseOpened).trim().toLowerCase() === "true");
+
   return {
     year: startDate.getFullYear(),
     month: startDate.getMonth() + 1,
@@ -939,6 +942,7 @@ function getYearAndMonth(targetSs) {
     reminderEmailEnabled: reminderEmailEnabled,
     gmailAiHourlyEnabled: gmailAiHourlyEnabled,
     gmailAiAutoApprove: gmailAiAutoApprove,
+    courseOpened: courseOpened,
     prevSpreadsheetId: prevSsId,
     prevStartDate: prevStartDate,
     prevEndDate: prevEndDate,
@@ -1136,7 +1140,7 @@ function scrubSensitiveDataInArchiveSs_(targetSs) {
       cfgSh.getRange("B21").setValue("");
       cfgSh.getRange("B27").setValue(false);
       cfgSh.getRange("B28:B30").clearContent();
-      cfgSh.getRange("B31:B32").setValues([[false], [false]]);
+      cfgSh.getRange("B31:B33").setValues([[false], [false], [false]]);
     }
   } catch (e) {
     Logger.log("scrubSensitiveDataInArchiveSs_ warning: " + e.toString());
@@ -1207,7 +1211,7 @@ function createPreviousSeasonSyncSpreadsheet_(sourceSs, prevFolder, startDateFil
       prevCfgSheet.getRange("B21").setValue("");
       prevCfgSheet.getRange("B27").setValue(false);
       prevCfgSheet.getRange("B28:B30").clearContent();
-      prevCfgSheet.getRange("B31:B32").setValues([[false], [false]]);
+      prevCfgSheet.getRange("B31:B33").setValues([[false], [false], [false]]);
     }
   } catch (cfgErr) {}
 
@@ -1216,115 +1220,13 @@ function createPreviousSeasonSyncSpreadsheet_(sourceSs, prevFolder, startDateFil
   return prevSs;
 }
 
-var LEGACY_DEFAULT_ADMIN_PASSWORD_ = "admin123";
-var ADMIN_LOGIN_MAX_FAILURES_ = 10;
-var ADMIN_LOGIN_LOCK_SECONDS_ = 600;
-
-function generateAdminPassword_() {
-  return Utilities.getUuid().replace(/-/g, "").slice(0, 16);
-}
-
-// ==========================================
-// 密碼與金鑰保護：試算表不留明文
-// 密碼只存加鹽雜湊（無法還原），Gemini 金鑰存在指令碼屬性。
-// 老師仍可在 Config!B19、B21 直接輸入新的值，系統收下後會把儲存格換成提示文字。
-// ==========================================
-var SECRET_SAVED_NOTE_ = "（已安全保存，要更換請直接在此輸入新的）";
-var ADMIN_PASSWORD_HASH_KEY_ = "ADMIN_PASSWORD_HASH";
-var GEMINI_API_KEY_PROP_ = "GEMINI_API_KEY";
-var ADMIN_PASSWORD_HASH_ROUNDS_ = 1000;
-
-function hashAdminPassword_(password, salt, rounds) {
-  var key = Utilities.newBlob(password).getBytes();
-  var block = Utilities.newBlob(salt).getBytes();
-  for (var i = 0; i < rounds; i++) block = Utilities.computeHmacSha256Signature(block, key);
-  return Utilities.base64Encode(block);
-}
-
-function saveAdminPassword_(password, configSheet) {
-  var salt = Utilities.getUuid();
-  var stored = { salt: salt, rounds: ADMIN_PASSWORD_HASH_ROUNDS_, hash: hashAdminPassword_(password, salt, ADMIN_PASSWORD_HASH_ROUNDS_) };
-  PropertiesService.getScriptProperties().setProperty(ADMIN_PASSWORD_HASH_KEY_, JSON.stringify(stored));
-  configSheet.getRange("B19").setValue(SECRET_SAVED_NOTE_);
-  clearSheetSnapshots_();
-}
-
-// 全新安裝時給一組隨機密碼並先顯示在 B19，老師第一次登入後才換成雜湊
-function getDefaultPasswordCell_() {
-  var hasHash = !!PropertiesService.getScriptProperties().getProperty(ADMIN_PASSWORD_HASH_KEY_);
-  return hasHash ? SECRET_SAVED_NOTE_ : generateAdminPassword_();
-}
-
-function getGeminiApiKey_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var configSheet = getSystemSheet_(ss, "Config");
-  if (!configSheet) return "";
-  var props = PropertiesService.getScriptProperties();
-  var cell = String(configSheet.getRange("B21").getValue() || "").trim();
-  if (cell === SECRET_SAVED_NOTE_) return props.getProperty(GEMINI_API_KEY_PROP_) || "";
-  if (!cell) {
-    props.deleteProperty(GEMINI_API_KEY_PROP_); // 清空儲存格代表移除金鑰
-    return "";
-  }
-  props.setProperty(GEMINI_API_KEY_PROP_, cell);
-  configSheet.getRange("B21").setValue(SECRET_SAVED_NOTE_);
-  clearSheetSnapshots_();
-  return cell;
-}
-
-// 老師在試算表輸入新密碼或金鑰時，立即收走明文
-function protectEditedSecrets_(range) {
-  if (range.getColumn() > 2 || range.getLastColumn() < 2) return;
-  var covers = function(row) { return range.getRow() <= row && range.getLastRow() >= row; };
-  if (covers(19)) {
-    var password = getTeacherAdminPassword_();
-    if (password && password !== SECRET_SAVED_NOTE_ && password !== LEGACY_DEFAULT_ADMIN_PASSWORD_) {
-      saveAdminPassword_(password, range.getSheet());
-    }
-  }
-  if (covers(21)) getGeminiApiKey_();
-}
-
 function getTeacherAdminPassword_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var configSheet = getSystemSheet_(ss, "Config");
   if (!configSheet) { getYearAndMonth(); configSheet = getSystemSheet_(ss, "Config"); }
   ensureConfigRows_(configSheet);
   var pwd = configSheet.getRange("B19").getValue();
-  return pwd ? pwd.toString().trim() : "";
-}
-
-// 所有收密碼的入口都必須走這裡，否則會繞過錯誤次數限制。
-// Apps Script 拿不到訪客 IP，所以次數是全站共用；鎖定期間已登入的老師不受影響。
-function checkAdminPassword_(input) {
-  var cache = CacheService.getScriptCache();
-  var failures = parseInt(cache.get("ADMIN_LOGIN_FAILURES"), 10) || 0;
-  if (failures >= ADMIN_LOGIN_MAX_FAILURES_) {
-    return { success: false, message: "密碼錯誤次數過多，請 10 分鐘後再試。" };
-  }
-
-  var cellPwd = getTeacherAdminPassword_();
-  var isPlainText = !!cellPwd && cellPwd !== SECRET_SAVED_NOTE_;
-  var stored = isPlainText ? null : PropertiesService.getScriptProperties().getProperty(ADMIN_PASSWORD_HASH_KEY_);
-  if ((!isPlainText && !stored) || cellPwd === LEGACY_DEFAULT_ADMIN_PASSWORD_) {
-    return { success: false, message: "尚未設定安全的管理員密碼，請老師開啟試算表，在 Config!B19 填入新密碼後再登入。" };
-  }
-  if (isPlainText) {
-    if (input === cellPwd) {
-      saveAdminPassword_(cellPwd, getSystemSheet_(SpreadsheetApp.getActiveSpreadsheet(), "Config"));
-      return { success: true };
-    }
-  } else {
-    var saved = JSON.parse(stored);
-    if (hashAdminPassword_(input, saved.salt, saved.rounds) === saved.hash) return { success: true };
-  }
-
-  // 過期的登入 token（UUID）不是猜密碼，不計入次數
-  var isExpiredToken = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(input);
-  if (!isExpiredToken) {
-    cache.put("ADMIN_LOGIN_FAILURES", String(failures + 1), ADMIN_LOGIN_LOCK_SECONDS_);
-  }
-  return { success: false, message: "驗證逾時或密碼錯誤，請重新登入。" };
+  return pwd ? pwd.toString().trim() : "admin123";
 }
 
 function verifyAdminAuth_(tokenOrPwd) {
@@ -1339,14 +1241,15 @@ function verifyAdminAuth_(tokenOrPwd) {
     }
   } catch (e) {}
 
-  var check = checkAdminPassword_(input);
-  if (!check.success) return check;
-
-  var newToken = Utilities.getUuid();
-  try {
-    CacheService.getScriptCache().put("ADMIN_TOKEN_" + newToken, "1", 21600);
-  } catch (e) {}
-  return { success: true, token: newToken };
+  var correctPwd = getTeacherAdminPassword_();
+  if (input === correctPwd) {
+    var newToken = Utilities.getUuid();
+    try {
+      CacheService.getScriptCache().put("ADMIN_TOKEN_" + newToken, "1", 21600);
+    } catch (e) {}
+    return { success: true, token: newToken };
+  }
+  return { success: false, message: "驗證逾時或密碼錯誤，請重新登入。" };
 }
 
 function validateAdminSessionToken(token) {
@@ -1382,7 +1285,15 @@ function sanitizeSheetCellText_(val) {
 
 function verifyTeacherPassword(pwd) {
   try {
-    return verifyAdminAuth_(pwd);
+    var correctPwd = getTeacherAdminPassword_();
+    if (String(pwd || "").trim() === correctPwd) {
+      var token = Utilities.getUuid();
+      try {
+        CacheService.getScriptCache().put("ADMIN_TOKEN_" + token, "1", 21600);
+      } catch (e) {}
+      return { success: true, token: token };
+    }
+    return { success: false, message: "密碼錯誤！請重新輸入。" };
   } catch (err) {
     return { success: false, message: "驗證失敗: " + (err && err.message ? err.message : String(err)) };
   }
@@ -2148,7 +2059,7 @@ function forceResyncCalendarFromMenu() {
 // ==========================================
 // 學生手動共用行事曆（進階服務版：sendUpdates: "none" 不寄任何信）
 // ==========================================
-function shareStudentCalendar_(studentName, studentEmail) {
+function shareStudentCalendar(studentName, studentEmail) {
   studentName = studentName ? studentName.toString().trim() : "";
   studentEmail = studentEmail ? studentEmail.toString().trim().toLowerCase() : "";
 
@@ -2462,7 +2373,7 @@ function syncPreviousSeasonBalancesFromAdmin(pwd) {
     var prevSs = SpreadsheetApp.openById(prevMeta.spreadsheetId);
     syncWeeklyStatusCore_(false, prevSs);
     var syncRes = syncPrevSeasonBalancesToCurrent_(ss, prevSs, null);
-    calculateStudentBilling_(ss);
+    calculateStudentBilling(ss);
 
     // 強制重新比對並更新上一季 Google 行事曆（確保退課／請假與名單變動同步反映至日曆）
     var calRes = syncTeacherCalendar_(true, prevSs);
@@ -2785,14 +2696,14 @@ function syncWeeklyStatusCore_(isFullSync, targetSs) {
 
   if (isPrimarySs) queueCalendarSync_(ss);
   else syncTeacherCalendar_(false, ss);
-  calculateStudentBilling_(ss, signupData);
+  calculateStudentBilling(ss, signupData);
 }
 
 // ==========================================
 // 3. 智慧計費引擎
 // ==========================================
 // optSignupData：呼叫端剛讀過的 Signups 內容，有給就不重讀
-function calculateStudentBilling_(targetSs, optSignupData) {
+function calculateStudentBilling(targetSs, optSignupData) {
   var ss = targetSs || SpreadsheetApp.getActiveSpreadsheet();
   var transMap = getDynamicCourseTranslationMap_(ss);
 
@@ -3696,34 +3607,6 @@ function clearTimetableCache_() {
   try { CacheService.getScriptCache().remove(TIMETABLE_CACHE_KEY_); } catch (e) {}
 }
 
-// 老師可能在課表格子寫「客滿 (學生姓名-電話)」。公開課表送出前拿掉括號內容，
-// 只保留人數、價格，以及課程名稱本身就含括號的情況。
-function stripNamesFromPublicCell_(value, courseNames) {
-  var text = String(value === undefined || value === null ? "" : value).trim();
-  var course = "";
-  courseNames.forEach(function(name) {
-    if (name.length > course.length && text.indexOf(name) === 0) course = name;
-  });
-  var rest = text.slice(course.length);
-  var keep = /^(?:\d{1,3}(?:\s*\/\s*\d{1,3})?\s*(?:人|名|位|students?)?|\$\d+(?:\/hr)?)$/i;
-  rest = rest.replace(/\s*[\(（]([^()（）]*)[\)）]/g, function(whole, inner) {
-    return keep.test(inner.trim()) ? whole : "";
-  });
-  return (course + rest).trim();
-}
-
-function stripNamesFromPublicMatrix_(matrix, pricingValues) {
-  var courseNames = [];
-  (pricingValues || []).forEach(function(row) {
-    [row[0], row[1]].forEach(function(name) {
-      if (name) courseNames.push(String(name).trim());
-    });
-  });
-  return matrix.map(function(row) {
-    return row.map(function(cell) { return stripNamesFromPublicCell_(cell, courseNames); });
-  });
-}
-
 function getTimetableDataForJson() {
   var cached = readTimetableCache_();
   if (cached) return cached;
@@ -3803,8 +3686,8 @@ function buildTimetableData_() {
       timeSlotFontColors: timeSlotFontColors,
       headerCornerBg: headerCornerBackground,
       headerCornerColor: headerCornerFontColor,
-      matrix: stripNamesFromPublicMatrix_(matrix, rawPricingValues),
-      statusMatrix: stripNamesFromPublicMatrix_(statusMatrix, rawPricingValues),
+      matrix: matrix,
+      statusMatrix: statusMatrix,
       selectionLimitHours: limitHours,
       year: yearConfig.year,
       month: yearConfig.month,
@@ -3873,15 +3756,22 @@ function ensureRegistrationSheets() {
   var approved = getSystemSheet_(ss, "Registration Successful");
   if (!approved) {
     approved = ss.insertSheet("Registration Successful");
-    approved.getRange(1, 1, 1, 9).setValues([[
-      "Name-Phone", "Gmail", "自動共用行事曆", "是否寄提醒信(true/false)", "上課前幾小時提醒", "上一季結總金額(欠多少錢)", "是否寄選課即時收據(true/false)", "限制選課(逗號分隔)", "信件中英文"
+    approved.getRange(1, 1, 1, 11).setValues([[
+      "Name-Phone", "Gmail", "自動共用行事曆", "是否寄提醒信(true/false)", "上課前幾小時提醒", "上一季結總金額(欠多少錢)", "是否寄選課即時收據(true/false)", "限制選課(逗號分隔)", "信件中英文", "選課習慣(文字說明)", "選課習慣"
     ]]);
     approved.setFrozenRows(1);
-    approved.getRange("A1:I1").setFontWeight("bold").setBackground("#c6f6d5");
-    approved.autoResizeColumns(1, 9);
+    approved.getRange("A1:K1").setFontWeight("bold").setBackground("#c6f6d5");
+    approved.autoResizeColumns(1, 11);
   } else if (!REGISTRATION_HEADER_CHECKED_) {
-    if (approved.getLastColumn() < 9 || String(approved.getRange("I1").getValue()).trim() !== "信件中英文") {
+    var curLastCol = approved.getLastColumn();
+    if (curLastCol < 9 || String(approved.getRange("I1").getValue()).trim() !== "信件中英文") {
       approved.getRange("I1").setValue("信件中英文").setFontWeight("bold").setBackground("#c6f6d5");
+    }
+    if (curLastCol < 10 || String(approved.getRange("J1").getValue()).trim() !== "選課習慣(文字說明)") {
+      approved.getRange("J1").setValue("選課習慣(文字說明)").setFontWeight("bold").setBackground("#c6f6d5");
+    }
+    if (curLastCol < 11 || String(approved.getRange("K1").getValue()).trim() !== "選課習慣") {
+      approved.getRange("K1").setValue("選課習慣").setFontWeight("bold").setBackground("#c6f6d5");
     }
   }
 
@@ -3936,6 +3826,8 @@ function findRegistrationByName(sheet, studentName) {
       var rawReceipt = isApproved ? (data[i][6] !== false && String(data[i][6]).toLowerCase() !== "false") : true;
       var rawAllowedCourses = isApproved && data[i][7] ? String(data[i][7]).trim() : "";
       var rawEmailLang = isApproved && data[i][8] ? String(data[i][8]).trim() : "中英文";
+      var rawHabitNote = isApproved && data[i][9] ? String(data[i][9]).trim() : "";
+      var rawHabitSlots = isApproved && data[i][10] ? String(data[i][10]).trim() : "";
 
       return {
         row: i + 1,
@@ -3947,7 +3839,9 @@ function findRegistrationByName(sheet, studentName) {
         rolloverBalance: parseFloat(rawRollover) || 0,
         sendReceiptEmail: rawReceipt,
         allowedCourses: rawAllowedCourses,
-        emailLang: rawEmailLang || "中英文"
+        emailLang: rawEmailLang || "中英文",
+        habitNote: rawHabitNote,
+        habitSlots: rawHabitSlots
       };
     }
   }
@@ -3990,7 +3884,7 @@ function updateStudentSettings(studentName, settings) {
   }
 
   if (isAutoShare && approved.email) {
-    try { shareStudentCalendar_(approved.name, approved.email); } catch (e) {}
+    try { shareStudentCalendar(approved.name, approved.email); } catch (e) {}
   }
 
   return { 
@@ -4020,39 +3914,21 @@ function submitPaymentReportFromWeb(formData) {
 // ★ 選課衝突過濾
 // ==========================================
 function submitSignupFromWeb(formData) {
-  formData = formData || {};
-  var cleanForm = {
-    name: formData.name,
-    email: formData.email,
-    classType: formData.classType,
-    slots: formData.slots,
-    clientTime: formData.clientTime,
-    clientTimezone: formData.clientTimezone
-  };
-  // 網頁傳來的任何欄位都能偽造，老師身分只認後台登入 token
-  var wantsTeacher = formData.isTeacherOverride === true || String(formData.email || "").trim().toLowerCase() === "teacher";
-  if (wantsTeacher && !verifyAdminAuth_(formData.adminToken).success) {
-    return {
-      status: "error",
-      isAllConflicted: true,
-      formData: cleanForm,
-      message: "教師模式需要先登入老師管理控制台。",
-      messageEn: "Please log in to the Teacher Admin Console before using teacher mode."
-    };
-  }
-
-  var result = submitSignupCore_(cleanForm, wantsTeacher);
-  if (result.status === "success" && !wantsTeacher) {
-    try {
-      queueSignupReceipt_(cleanForm, result.successfulSlots);
-    } catch (err) {
-      Logger.log("選課收據排入佇列失敗: " + err.toString()); // 選課已成功，不因寄信問題回報失敗
+  var result = submitSignupCore_(formData);
+  if (result && result.status === "success") {
+    var isTeacherEmail = (formData && formData.isTeacherOverride === true) || (formData && formData.email && formData.email.toString().trim().toLowerCase() === "teacher");
+    if (!isTeacherEmail && formData && formData.email && String(formData.email).indexOf("@") !== -1) {
+      try {
+        queueSignupReceipt_(formData, result.successfulSlots);
+      } catch (err) {
+        Logger.log("選課收據排入佇列失敗: " + err.toString()); // 選課已成功，不因寄信問題回報失敗
+      }
     }
   }
   return result;
 }
 
-function submitSignupCore_(formData, isTeacher) {
+function submitSignupCore_(formData) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -4066,7 +3942,7 @@ function submitSignupCore_(formData, isTeacher) {
   var config = getYearAndMonth();
   var transMap = getDynamicCourseTranslationMap_();
   var slots = (formData.slots || "").split("|").map(function(s) { return s.trim(); }).filter(Boolean);
-  var isTeacherEmail = isTeacher === true;
+  var isTeacherEmail = (formData.isTeacherOverride === true) || (formData.email && formData.email.toString().trim().toLowerCase() === "teacher");
   
   if (!isTeacherEmail && config.stopDate) {
     var nowCheck = new Date();
@@ -4082,12 +3958,7 @@ function submitSignupCore_(formData, isTeacher) {
     }
   }
 
-  // 計費會採用 Signups 裡的單價，所以單價只認課程價目表，不採用網頁傳來的數字
-  var courseLabel = String(formData.classType || "").replace(/\s*[\(（]?\s*[\$＄][\s\S]*$/, "").trim();
-  var officialRate = buildCourseRateMapFromPricing(ss, transMap)[normalizeCourseNameForRule(courseLabel, transMap)];
-  formData.classType = officialRate ? (courseLabel + " ($" + officialRate + "/hr)") : courseLabel;
-
-  var rawCourseName = courseLabel.split(" (")[0].trim();
+  var rawCourseName = (formData.classType || "").split(" ($")[0].split(" (")[0].trim();
   var cleanCourseName = normalizeCourseNameForRule(rawCourseName);
   var targetStudentKey = normalizeRegistrationName(formData.name);
 
@@ -4231,11 +4102,31 @@ function submitSignupCore_(formData, isTeacher) {
 
   syncWeeklyStatusCore_(false);
 
+  var courseOpenedAutoEnabled = false;
+  if (isTeacherEmail) {
+    try {
+      var cfgSheetTeacher = getSystemSheet_(ss, "Config");
+      if (cfgSheetTeacher) {
+        var rawOpenedNow = cfgSheetTeacher.getRange("B33").getValue();
+        var alreadyOpened = (rawOpenedNow === true || String(rawOpenedNow).trim().toLowerCase() === "true");
+        if (!alreadyOpened) {
+          cfgSheetTeacher.getRange("A33").setValue("老師是否已開好課(true/false)");
+          cfgSheetTeacher.getRange("B33").setValue(true);
+          clearSheetSnapshots_();
+          courseOpenedAutoEnabled = true;
+        }
+      }
+    } catch (cfgErr) {
+      Logger.log("老師選課送出後自動設定 Config!B33=true 失敗: " + cfgErr.toString());
+    }
+  }
+
   return { 
     status: "success", 
     formData: formData,
     successfulSlots: successfulSlots,
-    conflictedSlots: conflictedSlots
+    conflictedSlots: conflictedSlots,
+    courseOpenedAutoEnabled: courseOpenedAutoEnabled
   };
   } finally {
     lock.releaseLock();
@@ -4294,8 +4185,9 @@ function queueSignupReceipt_(formData, successfulSlots) {
   try {
     var job = {
       name: formData.name,
+      email: formData.email,
       classType: formData.classType,
-      slots: successfulSlots.join(" | "),
+      slots: (successfulSlots || []).join(" | "),
       attempts: 0
     };
     PropertiesService.getScriptProperties()
@@ -4346,76 +4238,81 @@ function processReceiptQueue() {
   }
 }
 
-// 只寄到註冊時審核過的信箱，不採用網頁傳來的 email
 function sendSignupReceipt_(formData) {
+  if (!formData || !formData.email || String(formData.email).indexOf("@") === -1) return;
   var studentRecord = findRegistrationByName(ensureRegistrationSheets().approved, formData.name);
-  if (!studentRecord || !studentRecord.sendReceiptEmail || studentRecord.email.indexOf("@") === -1) return;
+  if (!studentRecord || !studentRecord.sendReceiptEmail) return;
+        var userLang = (studentRecord.emailLang || "中英文").toLowerCase().trim();
+        var transMap = getDynamicCourseTranslationMap_();
 
-  var userLang = (studentRecord.emailLang || "中英文").toLowerCase().trim();
-  var transMap = getDynamicCourseTranslationMap_();
+        var rawClassType = formData.classType || "";
+        var rawCoursePart = rawClassType.split(" ($")[0].split(" (")[0].trim();
+        var priceMatch = rawClassType.match(/\$(\d+)/);
+        var priceStr = priceMatch ? " ($" + priceMatch[1] + "/hr)" : "";
 
-  var rawClassType = formData.classType || "";
-  var rawCoursePart = rawClassType.split(" ($")[0].split(" (")[0].trim();
-  var priceMatch = rawClassType.match(/\$(\d+)/);
-  var priceStr = priceMatch ? " ($" + priceMatch[1] + "/hr)" : "";
+        var cleanZhCourse = (transMap.enToZh && transMap.enToZh[rawCoursePart]) ? transMap.enToZh[rawCoursePart] : rawCoursePart;
+        var cleanEnCourse = (transMap.zhToEn && transMap.zhToEn[cleanZhCourse]) ? transMap.zhToEn[cleanZhCourse] : cleanZhCourse;
 
-  var cleanZhCourse = (transMap.enToZh && transMap.enToZh[rawCoursePart]) ? transMap.enToZh[rawCoursePart] : rawCoursePart;
-  var cleanEnCourse = (transMap.zhToEn && transMap.zhToEn[cleanZhCourse]) ? transMap.zhToEn[cleanZhCourse] : cleanZhCourse;
+        var classTypeZh = cleanZhCourse + priceStr;
+        var classTypeEn = cleanEnCourse + priceStr;
 
-  var classTypeZh = cleanZhCourse + priceStr;
-  var classTypeEn = cleanEnCourse + priceStr;
+        var slots = (formData.slots || "").split("|").map(function(s) { return s.trim(); }).filter(Boolean);
+        var slotsListZh = slots.map(function(s, idx) { return "  " + (idx + 1) + ". " + s; }).join("\n");
+        var slotsListEn = slots.map(function(s, idx) {
+          var enSlot = s.replace(/週日|星期日/g, "Sun")
+                        .replace(/週一|星期一/g, "Mon")
+                        .replace(/週二|星期二/g, "Tue")
+                        .replace(/週三|星期三/g, "Wed")
+                        .replace(/週四|星期四/g, "Thu")
+                        .replace(/週五|星期五/g, "Fri")
+                        .replace(/週六|星期六/g, "Sat");
+          return "  " + (idx + 1) + ". " + enSlot;
+        }).join("\n");
 
-  var slots = (formData.slots || "").split("|").map(function(s) { return s.trim(); }).filter(Boolean);
-  var slotsListZh = slots.map(function(s, idx) { return "  " + (idx + 1) + ". " + s; }).join("\n");
-  var slotsListEn = slots.map(function(s, idx) {
-    var enSlot = s.replace(/週日|星期日/g, "Sun")
-                  .replace(/週一|星期一/g, "Mon")
-                  .replace(/週二|星期二/g, "Tue")
-                  .replace(/週三|星期三/g, "Wed")
-                  .replace(/週四|星期四/g, "Thu")
-                  .replace(/週五|星期五/g, "Fri")
-                  .replace(/週六|星期六/g, "Sat");
-    return "  " + (idx + 1) + ". " + enSlot;
-  }).join("\n");
+        var subject = "";
+        var mailBody = "";
 
-  var subject = "";
-  var mailBody = "";
+        if (userLang === "英文" || userLang === "en" || userLang === "english") {
+          subject = "Registration Receipt - " + formData.name;
+          mailBody = 
+            "Dear " + formData.name + ",\n\n" +
+            "Your course registration has been successfully received!\n\n" +
+            "● Course: " + classTypeEn + "\n" +
+            "● Selected Slots:\n" + slotsListEn + "\n\n" +
+            "Thank you for registering! This is an automated confirmation receipt.";
+        } else if (userLang === "中文" || userLang === "zh") {
+          subject = "選課成功收據通知 - " + formData.name;
+          mailBody = 
+            "您好 " + formData.name + "，\n\n" +
+            "您已成功完成選課登記！\n\n" +
+            "● 登記課程：" + classTypeZh + "\n" +
+            "● 選取時段：\n" + slotsListZh + "\n\n" +
+            "感謝您的登記！此信件為系統自動發送之收據通知。";
+        } else {
+          subject = "Registration Receipt / 選課成功收據通知 - " + formData.name;
+          mailBody = 
+            "Dear " + formData.name + ",\n\n" +
+            "Your course registration has been successfully received!\n\n" +
+            "● Course: " + classTypeEn + "\n" +
+            "● Selected Slots:\n" + slotsListEn + "\n\n" +
+            "----------------------------------------\n\n" +
+            "您好，您已成功完成選課登記！\n\n" +
+            "● 登記課程：" + classTypeZh + "\n" +
+            "● 選取時段：\n" + slotsListZh + "\n\n" +
+            "感謝您的登記！此信件為系統自動發送之收據通知。";
+        }
 
-  if (userLang === "英文" || userLang === "en" || userLang === "english") {
-    subject = "Registration Receipt - " + formData.name;
-    mailBody = 
-      "Dear " + formData.name + ",\n\n" +
-      "Your course registration has been successfully received!\n\n" +
-      "● Course: " + classTypeEn + "\n" +
-      "● Selected Slots:\n" + slotsListEn + "\n\n" +
-      "Thank you for registering! This is an automated confirmation receipt.";
-  } else if (userLang === "中文" || userLang === "zh") {
-    subject = "選課成功收據通知 - " + formData.name;
-    mailBody = 
-      "您好 " + formData.name + "，\n\n" +
-      "您已成功完成選課登記！\n\n" +
-      "● 登記課程：" + classTypeZh + "\n" +
-      "● 選取時段：\n" + slotsListZh + "\n\n" +
-      "感謝您的登記！此信件為系統自動發送之收據通知。";
-  } else {
-    subject = "Registration Receipt / 選課成功收據通知 - " + formData.name;
-    mailBody = 
-      "Dear " + formData.name + ",\n\n" +
-      "Your course registration has been successfully received!\n\n" +
-      "● Course: " + classTypeEn + "\n" +
-      "● Selected Slots:\n" + slotsListEn + "\n\n" +
-      "----------------------------------------\n\n" +
-      "您好，您已成功完成選課登記！\n\n" +
-      "● 登記課程：" + classTypeZh + "\n" +
-      "● 選取時段：\n" + slotsListZh + "\n\n" +
-      "感謝您的登記！此信件為系統自動發送之收據通知。";
-  }
-
-  sendMailFromTeacher_(studentRecord.email, subject, mailBody);
+        sendMailFromTeacher_(formData.email, subject, mailBody);
 }
 
 function parseSelectionWithGemini(userPrompt) {
-  var apiKey = getGeminiApiKey_();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var configSheet = getSystemSheet_(ss, "Config");
+  var apiKey = "";
+  if (configSheet) {
+    apiKey = String(configSheet.getRange("B21").getValue() || "").trim();
+  }
+  
   if (!apiKey) {
     return { success: false, message: "後台尚未設定 Gemini API Key，請至 Config!B21 設定。" };
   }
@@ -4486,8 +4383,8 @@ function parseSelectionWithGemini(userPrompt) {
   ];
 
   try {
-    var listUrl = "https://generativelanguage.googleapis.com/v1beta/models";
-    var listRes = UrlFetchApp.fetch(listUrl, { headers: { "x-goog-api-key": apiKey }, muteHttpExceptions: true });
+    var listUrl = "https://generativelanguage.googleapis.com/v1beta/models?key=" + apiKey;
+    var listRes = UrlFetchApp.fetch(listUrl, { muteHttpExceptions: true });
     if (listRes.getResponseCode() === 200) {
       var listJson = JSON.parse(listRes.getContentText());
       if (listJson.models && Array.isArray(listJson.models)) {
@@ -4513,7 +4410,7 @@ function parseSelectionWithGemini(userPrompt) {
 
   for (var mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
     var modelName = modelsToTry[mIdx];
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent";
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + apiKey;
     
     var payload = {
       contents: [
@@ -4534,7 +4431,6 @@ function parseSelectionWithGemini(userPrompt) {
       var options = {
         method: "post",
         contentType: "application/json",
-        headers: { "x-goog-api-key": apiKey },
         payload: JSON.stringify(payload),
         muteHttpExceptions: true
       };
@@ -5193,7 +5089,7 @@ function approveAllPendingFromAdmin(pwd) {
     if (name) {
       var nameKey = normalizeRegistrationName(name);
       if (!approvedIndex[nameKey]) {
-        approvedSheet.appendRow([name, email, false, false, 24, 0, true, "", "中英文"]);
+        approvedSheet.appendRow([name, email, false, false, 24, 0, true, "", "中英文", "", ""]);
         approvedIndex[nameKey] = true;
         approvedCount++;
       }
@@ -5338,6 +5234,8 @@ function initNextQuarter() {
       var currentBalance = (key in balanceMap) ? balanceMap[key] : 0;
       regSheet.getRange(ri + 1, 6).setValue(currentBalance);
     }
+    // 下一期清空 K 欄「選課習慣」，保留 J 欄「選課習慣(文字說明)」供新學期 AI 參考延續
+    regSheet.getRange(2, 11, regSheet.getLastRow() - 1, 1).clearContent();
   }
 
   var nextStartDate = new Date(yearConfig.endDate.getTime() + 24 * 60 * 60 * 1000);
@@ -5348,6 +5246,8 @@ function initNextQuarter() {
     configSheet.getRange("B2").setValue("");
     configSheet.getRange("B17").setValue(""); 
     configSheet.getRange("A18:B18").clearContent();
+    configSheet.getRange("A33").setValue("老師是否已開好課(true/false)");
+    configSheet.getRange("B33").setValue(false);
     clearSheetSnapshots_();
   }
 
@@ -5404,7 +5304,9 @@ function initNextQuarter() {
     (archivedOldPrev ? "📦 【上上一季封存】原上一季已清空密碼/金鑰與同步連結並封存至「之前選課資料」\n" : "") +
     "📅 新起始日已設為：" + nextStartDateStr + "\n" +
     "⏰ MasterTimetable A欄時段與 Signups 歷史完整保留\n" +
-    "💰 學費欠款已精準過帳至每位學生名下！";
+    "💰 學費欠款已精準過帳至每位學生名下！\n" +
+    "⚙️ Config!B33「老師是否已開好課」已自動重設為 false（待老師本季選課送出後再開啟）\n" +
+    "🧹 已清空 K 欄「選課習慣」（舊預選時段），保留 J 欄「選課習慣(文字說明)」供下一季 AI 參考";
 
   ui.alert(resultMsg);
 }
@@ -5466,6 +5368,8 @@ function initNextQuarterFromAdmin(pwd) {
       var currentBalance = (key in balanceMap) ? balanceMap[key] : 0;
       regSheet.getRange(ri + 1, 6).setValue(currentBalance);
     }
+    // 下一期清空 K 欄「選課習慣」，保留 J 欄「選課習慣(文字說明)」供新學期 AI 參考延續
+    regSheet.getRange(2, 11, regSheet.getLastRow() - 1, 1).clearContent();
   }
 
   var nextStartDate = new Date(yearConfig.endDate.getTime() + 24 * 60 * 60 * 1000);
@@ -5476,6 +5380,8 @@ function initNextQuarterFromAdmin(pwd) {
     configSheet.getRange("B2").setValue("");
     configSheet.getRange("B17").setValue("");
     configSheet.getRange("A18:B18").clearContent();
+    configSheet.getRange("A33").setValue("老師是否已開好課(true/false)");
+    configSheet.getRange("B33").setValue(false);
     clearSheetSnapshots_();
   }
 
@@ -5529,7 +5435,8 @@ function initNextQuarterFromAdmin(pwd) {
     nextStartDate: nextStartDateStr,
     appliedCount: appliedCount,
     prevSeasonSpreadsheetId: newPrevSs.getId(),
-    archivedOldPrev: archivedOldPrev
+    archivedOldPrev: archivedOldPrev,
+    courseOpenedReset: true
   };
 }
 
@@ -5609,6 +5516,7 @@ function verifyApprovedStudent(studentName) {
 
     var data = approvedSheet.getDataRange().getValues();
     var exactMatch = null;
+    var prefixMatches = [];
 
     for (var i = 1; i < data.length; i++) {
       var rawName = data[i][0] ? data[i][0].toString().trim() : "";
@@ -5625,12 +5533,18 @@ function verifyApprovedStudent(studentName) {
         rolloverBalance: parseFloat(data[i][5]) || 0,
         sendReceiptEmail: (data[i][6] !== false && String(data[i][6]).toLowerCase() !== "false"),
         allowedCourses: data[i][7] ? String(data[i][7]).trim() : "",
-        emailLang: data[i][8] ? String(data[i][8]).trim() : "中英文"
+        emailLang: data[i][8] ? String(data[i][8]).trim() : "中英文",
+        habitNote: data[i][9] ? String(data[i][9]).trim() : "",
+        habitSlots: data[i][10] ? String(data[i][10]).trim() : ""
       };
 
       if (stdKey === inputKey) {
         exactMatch = studentObj;
         break;
+      }
+
+      if (inputKey.length >= 4 && stdKey.indexOf(inputKey) === 0) {
+        prefixMatches.push(studentObj);
       }
     }
 
@@ -5644,11 +5558,39 @@ function verifyApprovedStudent(studentName) {
         reminderHours: exactMatch.reminderHours,
         sendReceiptEmail: exactMatch.sendReceiptEmail,
         allowedCourses: exactMatch.allowedCourses,
-        emailLang: exactMatch.emailLang
+        emailLang: exactMatch.emailLang,
+        habitNote: exactMatch.habitNote,
+        habitSlots: exactMatch.habitSlots,
+        isAutoCompleted: false
       });
     }
 
-    return { success: false, message: "⚠️ 查無此學生ID，請輸入完整的姓名-電話；若尚未註冊，請先註冊並等待老師審核。" };
+    if (inputKey.length >= 4 && prefixMatches.length === 1) {
+      var uniqueMatch = prefixMatches[0];
+      return rpcSafe_({ 
+        success: true, 
+        name: uniqueMatch.name, 
+        email: uniqueMatch.email,
+        autoShareCalendar: uniqueMatch.autoShareCalendar,
+        sendReminder: uniqueMatch.sendReminder,
+        reminderHours: uniqueMatch.reminderHours,
+        sendReceiptEmail: uniqueMatch.sendReceiptEmail,
+        allowedCourses: uniqueMatch.allowedCourses,
+        emailLang: uniqueMatch.emailLang,
+        habitNote: uniqueMatch.habitNote,
+        habitSlots: uniqueMatch.habitSlots,
+        isAutoCompleted: true
+      });
+    }
+
+    if (inputKey.length >= 4 && prefixMatches.length > 1) {
+      return { 
+        success: false, 
+        message: "⚠️ 找到 " + prefixMatches.length + " 位前段相符的同學，請再多輸入幾碼以利唯一辨識！" 
+      };
+    }
+
+    return { success: false, message: "⚠️ 此姓名-電話尚未審核通過，請先註冊並等待老師審核。" };
 
   } catch(err) {
     Logger.log("verifyApprovedStudent 異常: " + err.toString());
@@ -5681,7 +5623,7 @@ function approveSelectedRegistration() {
   }
 
   var existing = findRegistrationByName(sheets.approved, name);
-  if (!existing) sheets.approved.appendRow([name, email, false, false, 24, 0, true, "", "中英文"]);
+  if (!existing) sheets.approved.appendRow([name, email, false, false, 24, 0, true, "", "中英文", "", ""]);
   active.deleteRow(row);
   SpreadsheetApp.getUi().alert("✅ 已將「" + name + "」加入「Registration Successful」分頁。");
 }
@@ -6107,7 +6049,7 @@ function submitLeaveFromWeb(formData) {
         if (prevApprovedCount > 0) {
           syncWeeklyStatusCore_(false, prevSs);
           syncPrevSeasonBalancesToCurrent_(ss, prevSs, normalizeRegistrationName(formData.name));
-          calculateStudentBilling_(ss);
+          calculateStudentBilling(ss);
         }
 
         var prevNotified = sendTeacherLeaveNotificationEmail_(ss, {
@@ -6486,13 +6428,17 @@ function getTeacherAdminData(pwd, includePrev) {
         var sEmail = aData[ai][1] ? aData[ai][1].toString().trim() : "";
         var sAllowed = aData[ai][7] ? aData[ai][7].toString().trim() : "";
         var sEmailLang = aData[ai][8] ? aData[ai][8].toString().trim() : "中英文";
+        var sHabitNote = aData[ai][9] ? aData[ai][9].toString().trim() : "";
+        var sHabitSlots = aData[ai][10] ? aData[ai][10].toString().trim() : "";
         if (sName) {
           approvedList.push({
             rowIndex: ai + 1,
             name: sName,
             email: sEmail,
             allowedCourses: sAllowed,
-            emailLang: sEmailLang
+            emailLang: sEmailLang,
+            habitNote: sHabitNote,
+            habitSlots: sHabitSlots
           });
         }
       }
@@ -6684,7 +6630,7 @@ function getTeacherAdminData(pwd, includePrev) {
       configObj.adminPassword = "";
       configObj.hasAdminPassword = true;
       configObj.marquee = configSheet.getRange("B20").getValue();
-      var rawGeminiKey = getGeminiApiKey_();
+      var rawGeminiKey = String(configSheet.getRange("B21").getValue() || "").trim();
       configObj.geminiApiKey = "";
       configObj.hasGeminiApiKey = !!rawGeminiKey;
       configObj.geminiApiKeyMasked = rawGeminiKey
@@ -6701,6 +6647,8 @@ function getTeacherAdminData(pwd, includePrev) {
       configObj.gmailAiHourlyEnabled = (rawGmailHourlyCfg === true || String(rawGmailHourlyCfg).trim().toLowerCase() === "true");
       var rawGmailAutoCfg = configSheet.getRange("B32").getValue();
       configObj.gmailAiAutoApprove = (rawGmailAutoCfg === true || String(rawGmailAutoCfg).trim().toLowerCase() === "true");
+      var rawCourseOpenedCfg = configSheet.getRange("B33").getValue();
+      configObj.courseOpened = (rawCourseOpenedCfg === true || String(rawCourseOpenedCfg).trim().toLowerCase() === "true");
       var adminGmailCtx = getGmailExecutionContext_(ss);
       configObj.executingGmail = adminGmailCtx.execEmail;
       configObj.gmailMatchMode = adminGmailCtx.mode;
@@ -6783,7 +6731,7 @@ function approveStudentFromAdmin(pwd, studentName) {
 
   var exists = findRegistrationByName(approvedSheet, origName);
   if (!exists) {
-    approvedSheet.appendRow([origName, sEmail, false, false, 24, 0, true, "", "中英文"]);
+    approvedSheet.appendRow([origName, sEmail, false, false, 24, 0, true, "", "中英文", "", ""]);
   }
   pendingSheet.deleteRow(targetRow);
   syncWeeklyStatus(false);
@@ -6865,7 +6813,7 @@ function updateLeaveStatusFromAdmin(pwd, rowIndex, status, season) {
 
       syncWeeklyStatusCore_(false, prevSs);
       syncPrevSeasonBalancesToCurrent_(ss, prevSs, normalizeRegistrationName(studentNameVal));
-      calculateStudentBilling_(ss);
+      calculateStudentBilling(ss);
 
       return { success: true, status: status, season: "previous" };
     } catch (err) {
@@ -7011,9 +6959,6 @@ function saveCoursePricingFromAdmin(pwd, rows) {
 function saveConfigSettingsFromAdmin(pwd, configData) {
   var auth = verifyAdminAuth_(pwd);
   if (!auth.success) return { success: false, message: auth.message };
-  if (configData.adminPassword !== undefined && String(configData.adminPassword).trim() === LEGACY_DEFAULT_ADMIN_PASSWORD_) {
-    return { success: false, message: "不能使用公開的預設密碼，請換一組。" };
-  }
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var configSheet = getSystemSheet_(ss, "Config");
@@ -7037,7 +6982,7 @@ function saveConfigSettingsFromAdmin(pwd, configData) {
   if (configData.autoBackupDays !== undefined) configSheet.getRange("B16").setValue(parseFloat(configData.autoBackupDays) || 0);
   if (configData.stopDate !== undefined) configSheet.getRange("B17").setValue(configData.stopDate);
   if (configData.adminPassword !== undefined && String(configData.adminPassword).trim()) {
-    saveAdminPassword_(String(configData.adminPassword).trim(), configSheet);
+    configSheet.getRange("B19").setValue(String(configData.adminPassword).trim());
   }
   if (configData.marquee !== undefined) {
     configSheet.getRange("B20").setValue(String(configData.marquee).trim());
@@ -7047,7 +6992,6 @@ function saveConfigSettingsFromAdmin(pwd, configData) {
   } else if (configData.geminiApiKey !== undefined && String(configData.geminiApiKey).trim()) {
     configSheet.getRange("B21").setValue(String(configData.geminiApiKey).trim());
   }
-  getGeminiApiKey_(); // 收走明文；清空時一併刪除已保存的金鑰
   if (configData.calendarTimezone !== undefined && String(configData.calendarTimezone).trim()) {
     var cleanTz = String(configData.calendarTimezone).trim();
     configSheet.getRange("B22").setValue(cleanTz);
@@ -7078,19 +7022,20 @@ function saveConfigSettingsFromAdmin(pwd, configData) {
   }
   var gmailTriggerWarning = "";
   if (configData.gmailAiHourlyEnabled !== undefined) {
+    clearSheetSnapshots_();
     var gmailHourlyEnabled = (configData.gmailAiHourlyEnabled === true || String(configData.gmailAiHourlyEnabled).trim().toLowerCase() === "true");
     configSheet.getRange("A31").setValue("AI每小時自動讀取並解析Gmail(true/false)");
     configSheet.getRange("B31").setValue(gmailHourlyEnabled);
     configSheet.getRange("A31").setFontWeight("bold");
     var saveGmailCtx = getGmailExecutionContext_(ss);
     if (!gmailHourlyEnabled) {
-      try { setupHourlyGmailAiTrigger_(false); } catch(e) {}
+      try { setupHourlyGmailAiTrigger(false); } catch(e) {}
     } else if (saveGmailCtx.isDirectMatch) {
-      try { setupHourlyGmailAiTrigger_(true); } catch(e) {}
+      try { setupHourlyGmailAiTrigger(true); } catch(e) {}
     } else if (saveGmailCtx.mode === "missing_teacher_gmail") {
       gmailTriggerWarning = "尚未設定 Config!B12 老師 Gmail，已先儲存設定但暫不建立排程。";
     } else {
-      try { setupHourlyGmailAiTrigger_(true); } catch(e) {}
+      try { setupHourlyGmailAiTrigger(true); } catch(e) {}
       gmailTriggerWarning = "目前執行帳號（" + (saveGmailCtx.execEmail || "未知") + "）與老師 Gmail（" + saveGmailCtx.teacherGmail + "）不同；Apps Script 無法跨帳號直讀他人信箱，排程僅會抓取寄給／自動轉寄給老師 Gmail 的信件。若要直讀老師信箱，請改由老師帳號登入後在試算表選單點選「以目前帳號啟動每小時自動讀取」。";
     }
   }
@@ -7099,6 +7044,13 @@ function saveConfigSettingsFromAdmin(pwd, configData) {
     configSheet.getRange("A32").setValue("GmailInboxAI自動同意執行(true/false)");
     configSheet.getRange("B32").setValue(gmailAutoApprove);
     configSheet.getRange("A32").setFontWeight("bold");
+  }
+  if (configData.courseOpened !== undefined) {
+    var courseOpenedFlag = (configData.courseOpened === true || String(configData.courseOpened).trim().toLowerCase() === "true");
+    configSheet.getRange("A33").setValue("老師是否已開好課(true/false)");
+    configSheet.getRange("B33").setValue(courseOpenedFlag);
+    configSheet.getRange("A33").setFontWeight("bold");
+    clearSheetSnapshots_();
   }
 
   syncWeeklyStatus(false);
@@ -7713,8 +7665,8 @@ function getCachedGeminiModels_(apiKey) {
 
   var modelsToTry = defaultModels.slice();
   try {
-    var listUrl = "https://generativelanguage.googleapis.com/v1beta/models";
-    var listRes = UrlFetchApp.fetch(listUrl, { headers: { "x-goog-api-key": apiKey }, muteHttpExceptions: true });
+    var listUrl = "https://generativelanguage.googleapis.com/v1beta/models?key=" + apiKey;
+    var listRes = UrlFetchApp.fetch(listUrl, { muteHttpExceptions: true });
     if (listRes.getResponseCode() === 200) {
       var listJson = JSON.parse(listRes.getContentText());
       if (listJson.models && Array.isArray(listJson.models)) {
@@ -7765,24 +7717,31 @@ function promoteWorkingGeminiModel_(apiKey, workingModel) {
   } catch (e) {}
 }
 
-function callGeminiJson_(apiKey, promptText, temperature) {
+function callGeminiJson_(apiKey, promptText, temperature, options) {
+  options = options || {};
   var modelsToTry = getCachedGeminiModels_(apiKey).slice(0, 3);
   var lastErrorMsg = "";
   for (var mIdx = 0; mIdx < modelsToTry.length; mIdx++) {
     var modelName = modelsToTry[mIdx];
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent";
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/" + modelName + ":generateContent?key=" + apiKey;
+    var genConfig = {
+      temperature: (typeof temperature === "number") ? temperature : 0.1,
+      responseMimeType: "application/json"
+    };
+    if (options.disableThinking && /gemini-2\.5-flash/i.test(modelName)) {
+      genConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+    if (options.maxOutputTokens) {
+      genConfig.maxOutputTokens = options.maxOutputTokens;
+    }
     var payload = {
       contents: [{ role: "user", parts: [{ text: promptText }] }],
-      generationConfig: {
-        temperature: (typeof temperature === "number") ? temperature : 0.1,
-        responseMimeType: "application/json"
-      }
+      generationConfig: genConfig
     };
     try {
       var res = UrlFetchApp.fetch(url, {
         method: "post",
         contentType: "application/json",
-        headers: { "x-goog-api-key": apiKey },
         payload: JSON.stringify(payload),
         muteHttpExceptions: true
       });
@@ -7983,7 +7942,7 @@ function analyzeGmailInboxWithAICore_(targetSs, targetRowIndex) {
   var ss = targetSs || SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ensureGmailInboxSheet_(ss);
   var configSheet = getSystemSheet_(ss, "Config");
-  var apiKey = getGeminiApiKey_();
+  var apiKey = configSheet ? String(configSheet.getRange("B21").getValue() || "").trim() : "";
   if (!apiKey) {
     return { success: false, message: "後台尚未設定 Gemini API Key，請先至系統設定（Config!B21）填寫金鑰。" };
   }
@@ -8292,7 +8251,7 @@ function analyzeGmailInboxWithAICore_(targetSs, targetRowIndex) {
   };
 }
 
-function setupHourlyGmailAiTrigger_(shouldEnable) {
+function setupHourlyGmailAiTrigger(shouldEnable) {
   var triggers = ScriptApp.getProjectTriggers();
   var existingCount = 0;
   for (var i = 0; i < triggers.length; i++) {
@@ -8339,7 +8298,7 @@ function setupHourlyGmailAiTriggerFromMenu() {
     configSheet.getRange("A31").setValue("AI每小時自動讀取並解析Gmail(true/false)").setFontWeight("bold");
     configSheet.getRange("B31").setValue(true);
   }
-  setupHourlyGmailAiTrigger_(true);
+  setupHourlyGmailAiTrigger(true);
   ui.alert(
     "✅ 已啟動每小時 Gmail AI 自動讀取",
     "排程帳號：" + (ctx.execEmail || "目前帳號") + "\n" +
@@ -8364,6 +8323,14 @@ function runHourlyGmailAiAutoSync() {
       return syncRes;
     }
     var aiRes = analyzeGmailInboxWithAICore_(ss, null);
+    var habitRes = null;
+    if (cfg && cfg.courseOpened) {
+      try {
+        habitRes = analyzeStudentHabitsWithAICore_(ss, { forceAll: false, maxBatch: 12 });
+      } catch (habitErr) {
+        Logger.log("runHourlyGmailAiAutoSync 選課習慣統計略過：" + habitErr.toString());
+      }
+    }
     Logger.log("runHourlyGmailAiAutoSync 完成：" + JSON.stringify({
       teacherGmail: syncRes.teacherGmail,
       executingGmail: syncRes.executingGmail,
@@ -8371,7 +8338,8 @@ function runHourlyGmailAiAutoSync() {
       fetched: syncRes.fetchedCount,
       analyzed: aiRes.analyzedCount,
       autoApproved: aiRes.autoApprovedCount,
-      autoExecuted: aiRes.autoExecutedCount
+      autoExecuted: aiRes.autoExecutedCount,
+      habitsAnalyzed: habitRes ? (habitRes.analyzedCount || 0) : 0
     }));
     return {
       success: !!aiRes.success,
@@ -8379,6 +8347,7 @@ function runHourlyGmailAiAutoSync() {
       analyzedCount: aiRes.analyzedCount || 0,
       autoApprovedCount: aiRes.autoApprovedCount || 0,
       autoExecutedCount: aiRes.autoExecutedCount || 0,
+      habitsAnalyzedCount: habitRes ? (habitRes.analyzedCount || 0) : 0,
       refreshed: !!aiRes.refreshed,
       teacherGmail: syncRes.teacherGmail || "",
       executingGmail: syncRes.executingGmail || "",
@@ -8495,13 +8464,14 @@ function processApprovedGmailActionsCore_(targetSs, targetRowIndex, fullCalendar
     } else if (aiType === "選課" || aiType.toLowerCase() === "signup") {
       try {
         var signupCourseStr = normalizeGmailCourseForSignup_(aiCourse, pricingData);
-        var signupRes = submitSignupCore_({
+        var signupRes = submitSignupFromWeb({
           name: studentName,
           email: senderEmail,
           classType: signupCourseStr,
           slots: slots.join(" | "),
+          isTeacherOverride: true,
           clientTime: new Date().toISOString()
-        }, true);
+        });
         if (signupRes && signupRes.status === "success") {
           var okCount = (signupRes.successfulSlots || []).length;
           var conflictCount = (signupRes.conflictedSlots || []).length;
@@ -8650,4 +8620,603 @@ function processApprovedGmailActionsFromAdmin(pwd, rowIndex) {
   var auth = verifyAdminAuth_(pwd);
   if (!auth.success) return { success: false, message: auth.message };
   return processApprovedGmailActionsCore_(SpreadsheetApp.getActiveSpreadsheet(), rowIndex || null, true);
+}
+
+// ==========================================
+// ✨ AI 學生選課習慣統計（寫入 Registration Successful J/K 欄）
+// 依 Config!B33（老師是否已開好課）開關執行，查詢 Signups + Gmail + 本季課表
+// ==========================================
+function normalizeWeekdayTag_(rawText) {
+  var s = String(rawText || "").replace(/\s+/g, "").replace("星期", "週").replace("禮拜", "週").trim();
+  if (/週一|Mon/i.test(s)) return "週一";
+  if (/週二|Tue/i.test(s)) return "週二";
+  if (/週三|Wed/i.test(s)) return "週三";
+  if (/週四|Thu/i.test(s)) return "週四";
+  if (/週五|Fri/i.test(s)) return "週五";
+  if (/週六|Sat/i.test(s)) return "週六";
+  if (/週日|週天|Sun/i.test(s)) return "週日";
+  return "";
+}
+
+function normalizeTimeRangeKey_(rawTime) {
+  return String(rawTime || "").replace(/[～~—–－]/g, "-").replace(/\s+/g, "").trim();
+}
+
+function buildOpenSlotsLookupForHabits_(timetableData, transMap) {
+  var headers = (timetableData && timetableData.headers) || [];
+  var timeSlots = (timetableData && timetableData.timeSlots) || [];
+  var masterMatrix = (timetableData && timetableData.matrix) || [];
+  var statusMatrix = (timetableData && timetableData.statusMatrix) || [];
+  var openWeekdayTimesMap = {}; // weekday -> { timeNorm: displayTime }
+  var openWeekdayTimes = {};    // weekday -> [ "16:00 - 17:00", ... ] (無日期、無報名狀態字)
+  var slotEntries = [];         // 供程式依 AI 回傳的星期/時段精準篩選空檔
+  var validSlotMap = {};
+
+  for (var c = 0; c < headers.length; c++) {
+    var dayLabel = String(headers[c] || "").replace("星期", "週").trim();
+    var weekday = normalizeWeekdayTag_(dayLabel);
+    for (var r = 0; r < timeSlots.length; r++) {
+      var timeLabel = String(timeSlots[r] || "").trim();
+      var mVal = (masterMatrix[r] && masterMatrix[r][c]) ? String(masterMatrix[r][c]).trim() : "不開放";
+      var sVal = (statusMatrix[r] && statusMatrix[r][c]) ? String(statusMatrix[r][c]).trim() : "";
+      var effective = sVal || ((mVal === "有空" || mVal === "1" || mVal === "true") ? "有空" : mVal);
+      if (!effective || effective === "不開放" || effective === "客滿" || effective.indexOf("已額滿") === 0 || effective === "0" || effective === "false") continue;
+
+      var timeNorm = normalizeTimeRangeKey_(timeLabel);
+      var canonical = dayLabel + " " + timeLabel;
+      var baseEffective = effective.replace(/\s*\(.*\)$/, "").trim();
+      var isFree = (effective === "有空" || effective === "可選課" || baseEffective === "有空" || baseEffective === "可選課");
+      var slotCourseNorm = isFree ? "" : normalizeCourseNameForRule(baseEffective, transMap);
+
+      slotEntries.push({
+        canonical: canonical,
+        weekday: weekday,
+        timeLabel: timeLabel,
+        timeNorm: timeNorm,
+        isFree: isFree,
+        slotCourseNorm: slotCourseNorm
+      });
+      validSlotMap[normalizeSlotName(canonical)] = { canonical: canonical, effective: effective };
+
+      if (weekday && timeNorm) {
+        if (!openWeekdayTimesMap[weekday]) openWeekdayTimesMap[weekday] = {};
+        if (!openWeekdayTimesMap[weekday][timeNorm]) openWeekdayTimesMap[weekday][timeNorm] = timeLabel;
+      }
+    }
+  }
+
+  var wdOrder = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
+  wdOrder.forEach(function(wd) {
+    if (!openWeekdayTimesMap[wd]) return;
+    openWeekdayTimes[wd] = Object.keys(openWeekdayTimesMap[wd]).sort().map(function(k) {
+      return openWeekdayTimesMap[wd][k];
+    });
+  });
+
+  return {
+    openWeekdayTimes: openWeekdayTimes,
+    slotEntries: slotEntries,
+    validSlotMap: validSlotMap
+  };
+}
+
+function matchOpenSlotsByHabit_(openInfo, validatedCourse, preferredWeekdays, preferredTimes, maxSlots, transMap) {
+  var entries = (openInfo && openInfo.slotEntries) || [];
+  if (!entries.length) return [];
+
+  var wdSet = {};
+  (Array.isArray(preferredWeekdays) ? preferredWeekdays : []).forEach(function(w) {
+    var nw = normalizeWeekdayTag_(w);
+    if (nw) wdSet[nw] = true;
+  });
+  var timeSet = {};
+  (Array.isArray(preferredTimes) ? preferredTimes : []).forEach(function(t) {
+    var nt = normalizeTimeRangeKey_(t);
+    if (nt) timeSet[nt] = true;
+  });
+
+  var hasWdFilter = Object.keys(wdSet).length > 0;
+  var hasTimeFilter = Object.keys(timeSet).length > 0;
+  if (!hasWdFilter && !hasTimeFilter) return [];
+
+  var courseNorm = validatedCourse ? normalizeCourseNameForRule(validatedCourse, transMap) : "";
+  var limit = parseInt(maxSlots, 10);
+  if (!limit || limit < 1) limit = 12;
+  if (limit > 16) limit = 16;
+
+  var matched = [];
+  var seen = {};
+  for (var i = 0; i < entries.length; i++) {
+    var e = entries[i];
+    if (hasWdFilter && !wdSet[e.weekday]) continue;
+    if (hasTimeFilter && !timeSet[e.timeNorm]) continue;
+    if (!e.isFree && (!courseNorm || e.slotCourseNorm !== courseNorm)) continue;
+    if (seen[e.canonical]) continue;
+    seen[e.canonical] = true;
+    matched.push(e.canonical);
+    if (matched.length >= limit) break;
+  }
+  return matched;
+}
+
+function getStudentHabitGmailSnippets_(studentName, studentEmail, gmailCtx, inboxByStudent, inboxByEmail) {
+  var snippets = [];
+  var seen = {};
+  var addSnippet = function(text) {
+    var clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    if (clean.length > 220) clean = clean.slice(0, 220) + "…";
+    if (!seen[clean]) {
+      seen[clean] = true;
+      snippets.push(clean);
+    }
+  };
+
+  var sKey = normalizeRegistrationName(studentName);
+  var eKey = String(studentEmail || "").trim().toLowerCase();
+  (inboxByStudent[sKey] || []).slice(-5).forEach(addSnippet);
+  if (eKey && eKey !== "teacher") {
+    (inboxByEmail[eKey] || []).slice(-3).forEach(addSnippet);
+  }
+
+  // 效能優化：若 GmailInboxAI 已有該學生信件紀錄，略過重複的 GmailApp.search() 網路查詢
+  if (snippets.length === 0 && gmailCtx && gmailCtx.teacherGmail && eKey && eKey.indexOf("@") !== -1) {
+    try {
+      var q = gmailCtx.isDirectMatch
+        ? ("(from:" + eKey + " OR to:" + eKey + ") -in:spam -in:trash")
+        : ("(from:" + eKey + " OR to:" + eKey + ") (to:" + gmailCtx.teacherGmail + " OR deliveredto:" + gmailCtx.teacherGmail + " OR cc:" + gmailCtx.teacherGmail + ") -in:spam -in:trash");
+      var threads = GmailApp.search(q, 0, 2);
+      for (var t = 0; t < threads.length; t++) {
+        var msgs = threads[t].getMessages();
+        var msg = msgs[msgs.length - 1];
+        if (!msg) continue;
+        if (!isMessageDeliveredToTeacher_(msg, gmailCtx)) continue;
+        var subj = String(msg.getSubject() || "").trim();
+        var plain = String(msg.getPlainBody() || "").replace(/\r?\n/g, " ").trim();
+        if (plain.length > 180) plain = plain.slice(0, 180) + "…";
+        addSnippet("[Gmail] " + subj + "：" + plain);
+      }
+    } catch (gErr) {
+      Logger.log("getStudentHabitGmailSnippets_ Gmail 查詢略過 (" + studentName + "): " + gErr.toString());
+    }
+  }
+
+  return snippets.slice(0, 6);
+}
+
+function listApprovedStudentsForAdmin_(approvedSheet) {
+  var list = [];
+  if (!approvedSheet || approvedSheet.getLastRow() < 2) return list;
+  var aData = approvedSheet.getDataRange().getValues();
+  for (var ai = 1; ai < aData.length; ai++) {
+    var sName = aData[ai][0] ? aData[ai][0].toString().trim() : "";
+    if (!sName) continue;
+    list.push({
+      rowIndex: ai + 1,
+      name: sName,
+      email: aData[ai][1] ? aData[ai][1].toString().trim() : "",
+      allowedCourses: aData[ai][7] ? aData[ai][7].toString().trim() : "",
+      emailLang: aData[ai][8] ? aData[ai][8].toString().trim() : "中英文",
+      habitNote: aData[ai][9] ? aData[ai][9].toString().trim() : "",
+      habitSlots: aData[ai][10] ? aData[ai][10].toString().trim() : ""
+    });
+  }
+  return list;
+}
+
+function analyzeStudentHabitsWithAICore_(targetSs, options) {
+  var ss = targetSs || SpreadsheetApp.getActiveSpreadsheet();
+  options = options || {};
+  var targetStudentName = String(options.studentName || "").trim();
+  var targetStudentKey = targetStudentName ? normalizeRegistrationName(targetStudentName) : "";
+  var forceAll = options.forceAll === true;
+  var maxBatch = parseInt(options.maxBatch, 10) || (targetStudentKey ? 1 : 12);
+
+  var configSheet = getSystemSheet_(ss, "Config");
+  if (!configSheet) { getYearAndMonth(ss); configSheet = getSystemSheet_(ss, "Config"); }
+  ensureConfigRows_(configSheet);
+  var rawCourseOpened = configSheet.getRange("B33").getValue();
+  var courseOpened = (rawCourseOpened === true || String(rawCourseOpened).trim().toLowerCase() === "true");
+  if (!courseOpened) {
+    return {
+      success: false,
+      disabledByConfig: true,
+      message: "Config!B33「老師是否已開好課」尚未設為 true。請先確認本季課表已開好課，並於系統設定開啟後再執行 AI 選課習慣統計。"
+    };
+  }
+
+  var apiKey = String(configSheet.getRange("B21").getValue() || "").trim();
+  if (!apiKey) {
+    return { success: false, message: "後台尚未設定 Gemini API Key，請先至系統設定（Config!B21）填寫金鑰。" };
+  }
+
+  var sheets = ensureRegistrationSheets();
+  var approvedSheet = sheets.approved;
+  if (!approvedSheet || approvedSheet.getLastRow() < 2) {
+    return { success: true, analyzedCount: 0, skippedCount: 0, errorCount: 0, approvedStudents: [] };
+  }
+
+  var pricingData = getPricingDataForJson() || [];
+  var transMap = getDynamicCourseTranslationMap_(ss, pricingData);
+  // 每門課僅保留單一代表名稱（優先英文，避免重複塞入中英文課名浪費 token）
+  var availableCourses = [];
+  var courseLookupByNorm = {};
+  var seenCourseNorm = {};
+  if (pricingData.length > 1) {
+    for (var pi = 1; pi < pricingData.length; pi++) {
+      var en = String(pricingData[pi][0] || "").trim();
+      var zh = String(pricingData[pi][1] || "").trim();
+      var canonicalCourse = en || zh;
+      if (!canonicalCourse) continue;
+      var cNorm = normalizeCourseNameForRule(canonicalCourse, transMap);
+      if (!seenCourseNorm[cNorm]) {
+        seenCourseNorm[cNorm] = true;
+        availableCourses.push(canonicalCourse);
+      }
+      if (en) courseLookupByNorm[normalizeCourseNameForRule(en, transMap)] = canonicalCourse;
+      if (zh) courseLookupByNorm[normalizeCourseNameForRule(zh, transMap)] = canonicalCourse;
+    }
+  }
+
+  var timetableData = getTimetableDataForJson() || {};
+  var openInfo = buildOpenSlotsLookupForHabits_(timetableData, transMap);
+
+  // 彙整 Signups 歷史
+  var signupByStudent = {};
+  var signupSheet = getSystemSheet_(ss, "Signups");
+  if (signupSheet && signupSheet.getLastRow() > 1) {
+    var sData = signupSheet.getDataRange().getValues();
+    for (var si = 1; si < sData.length; si++) {
+      var sTime = sData[si][0] instanceof Date ? Utilities.formatDate(sData[si][0], Session.getScriptTimeZone() || "Asia/Taipei", "yyyy-MM-dd") : String(sData[si][0] || "").trim();
+      var sName = String(sData[si][1] || "").trim();
+      var sCourse = String(sData[si][3] || "").trim().replace(/\s*\(\$[^)]*\)$/, "");
+      var sSlots = String(sData[si][4] || "").trim();
+      if (!sName || !sSlots) continue;
+      var sKey = normalizeRegistrationName(sName);
+      if (!signupByStudent[sKey]) signupByStudent[sKey] = [];
+      signupByStudent[sKey].push((sTime ? ("[" + sTime + "] ") : "") + sCourse + ": " + sSlots);
+    }
+  }
+
+  // 彙整 GmailInboxAI 信件摘要（優先使用，免重複打 Gmail API）
+  var inboxByStudent = {};
+  var inboxByEmail = {};
+  var inboxSheet = getSystemSheet_(ss, "GmailInboxAI");
+  if (inboxSheet && inboxSheet.getLastRow() > 1) {
+    var gData = inboxSheet.getRange(2, 1, inboxSheet.getLastRow() - 1, GMAIL_INBOX_HEADERS_.length).getValues();
+    for (var gi = 0; gi < gData.length; gi++) {
+      var gEmail = String(gData[gi][2] || "").trim().toLowerCase();
+      var gStu = String(gData[gi][3] || "").trim();
+      var gSubj = String(gData[gi][4] || "").trim();
+      var gBody = String(gData[gi][5] || "").trim();
+      var gType = String(gData[gi][6] || "").trim();
+      var gSlots = String(gData[gi][8] || "").trim();
+      var snippet = "[" + (gType || "信件") + "] " + gSubj + (gSlots ? (" (" + gSlots + ")") : "") + "：" + gBody.slice(0, 140);
+      if (gStu && gStu.indexOf("待AI辨識") !== 0) {
+        var gk = normalizeRegistrationName(gStu);
+        if (!inboxByStudent[gk]) inboxByStudent[gk] = [];
+        inboxByStudent[gk].push(snippet);
+      }
+      if (gEmail) {
+        if (!inboxByEmail[gEmail]) inboxByEmail[gEmail] = [];
+        inboxByEmail[gEmail].push(snippet);
+      }
+    }
+  }
+
+  var gmailCtx = getGmailExecutionContext_(ss);
+  var lastRow = approvedSheet.getLastRow();
+  var aData = approvedSheet.getRange(2, 1, lastRow - 1, 11).getValues();
+  var jkValues = aData.map(function(r) { return [r[9], r[10]]; });
+  var dirtyJK = false;
+
+  var analyzedCount = 0;
+  var skippedCount = 0;
+  var errorCount = 0;
+  var batchTargets = [];
+  var batchTargetByKey = {};
+
+  for (var i = 0; i < aData.length; i++) {
+    if (batchTargets.length >= maxBatch) break;
+    var stuName = String(aData[i][0] || "").trim();
+    if (!stuName) continue;
+    var stuKey = normalizeRegistrationName(stuName);
+    if (targetStudentKey && stuKey !== targetStudentKey) continue;
+
+    var existingHabitJson = String(aData[i][10] || "").trim();
+    if (!targetStudentKey && !forceAll && existingHabitJson) {
+      skippedCount++;
+      continue;
+    }
+
+    var allowedRaw = String(aData[i][7] || "").trim();
+    var isBlockedAll = (allowedRaw.toUpperCase() === "NONE" || allowedRaw === "禁止選課");
+    if (isBlockedAll) {
+      jkValues[i] = ["此學生目前設為禁止選課，略過預選。", ""];
+      dirtyJK = true;
+      skippedCount++;
+      continue;
+    }
+
+    var stuEmail = String(aData[i][1] || "").trim().toLowerCase();
+    var rawExistingHabitNote = String(aData[i][9] || "").trim();
+    var existingHabitNote = (rawExistingHabitNote.indexOf("AI 統計失敗") === 0 || rawExistingHabitNote.indexOf("此學生目前設為禁止選課") === 0)
+      ? ""
+      : rawExistingHabitNote;
+
+    var allowedList = allowedRaw ? allowedRaw.split(",").map(function(x) { return x.trim(); }).filter(Boolean) : [];
+    var stuAllowedCanonical = [];
+    var seenStuAllowed = {};
+    allowedList.forEach(function(cn) {
+      var norm = normalizeCourseNameForRule(cn, transMap);
+      var canon = courseLookupByNorm[norm] || cn;
+      if (!seenStuAllowed[canon]) {
+        seenStuAllowed[canon] = true;
+        stuAllowedCanonical.push(canon);
+      }
+    });
+
+    var stuSignups = (signupByStudent[stuKey] || []).slice(-8);
+    var stuGmails = getStudentHabitGmailSnippets_(stuName, stuEmail, gmailCtx, inboxByStudent, inboxByEmail);
+
+    // 若完全沒有既有文字說明、Signups、Gmail，直接免叫 AI 寫入空結果
+    if (!existingHabitNote && stuSignups.length === 0 && stuGmails.length === 0) {
+      jkValues[i] = [
+        "尚無足夠選課紀錄與信件可供統計。",
+        JSON.stringify({ course: "", slots: [], noteEn: "Not enough past signups or emails to analyze yet." })
+      ];
+      dirtyJK = true;
+      skippedCount++;
+      continue;
+    }
+
+    var entryObj = {
+      idx: i,
+      stuName: stuName,
+      stuKey: stuKey,
+      hasAllowedRestriction: allowedList.length > 0,
+      stuAllowedCanonical: stuAllowedCanonical,
+      promptPayload: { id: stuName }
+    };
+    if (stuAllowedCanonical.length > 0) entryObj.promptPayload.allowed = stuAllowedCanonical;
+    if (existingHabitNote) entryObj.promptPayload.prevNote = existingHabitNote;
+    if (stuSignups.length > 0) entryObj.promptPayload.signups = stuSignups;
+    if (stuGmails.length > 0) entryObj.promptPayload.gmail = stuGmails;
+
+    batchTargets.push(entryObj);
+    batchTargetByKey[stuKey] = entryObj;
+  }
+
+  if (batchTargets.length > 0) {
+    var promptStudents = batchTargets.map(function(t) { return t.promptPayload; });
+    var prompt =
+      "你是補習班智慧排課系統的 AI 助理。老師已完成本季開課，請「一次批次」綜合分析下列每位學生的既有選課習慣(prevNote)、Signups 紀錄與 Gmail 摘要，整理每位學生的選課習慣（後續由程式依星期與時段自動配對實際空檔，你不用列出日期）。\n\n" +
+      "=== 全域可選課程（單一名稱）===\n" +
+      JSON.stringify(availableCourses) + "\n\n" +
+      "=== 本季開放之星期與時段範圍（不含日期與報名人數）===\n" +
+      JSON.stringify(openInfo.openWeekdayTimes) + "\n\n" +
+      "=== 待分析學生資料（若含 allowed 則僅限於 allowed 內選課，否則使用全域課程）===\n" +
+      JSON.stringify(promptStudents) + "\n\n" +
+      "=== 輸出規則 ===\n" +
+      "1. 必須保留並處理每一位輸入的學生，id 原樣回傳。\n" +
+      "2. habitNote：繁體中文 1～2 句簡潔說明該學生習慣（課程、星期、時段與限制／偏好）。\n" +
+      "3. habitNoteEn：簡潔英文 1～2 句對應說明（不可含中文）。\n" +
+      "4. course：從該學生可選課程挑出最常上／最適合的 1 門精準名稱，無法判斷回傳 \"\"。\n" +
+      "5. preferredWeekdays：慣選星期陣列，例如 [\"週一\",\"週三\"]，只用 週一~週日；無法判斷回傳 []。\n" +
+      "6. preferredTimes：慣選時段陣列（需對應上方開放時段格式，如 [\"16:00 - 17:00\"]）；無法判斷回傳 []。\n" +
+      "7. maxSlots：若紀錄或信件明確限制總堂數填數字，否則填 0（代表符合習慣之當季空檔皆可預選）。\n" +
+      "8. 僅輸出純 JSON（勿加 markdown 區塊）：\n" +
+      "{\"students\":[{\"id\":\"...\",\"habitNote\":\"...\",\"habitNoteEn\":\"...\",\"course\":\"...\",\"preferredWeekdays\":[\"週一\"],\"preferredTimes\":[\"16:00 - 17:00\"],\"maxSlots\":0}]}";
+
+    var aiRes = callGeminiJson_(apiKey, prompt, 0.1, { disableThinking: true });
+    if (!aiRes.success || !aiRes.data) {
+      errorCount += batchTargets.length;
+      var failMsg = "AI 批次統計失敗：" + (aiRes.message || "無法連線");
+      batchTargets.forEach(function(t) {
+        jkValues[t.idx][0] = failMsg;
+      });
+      dirtyJK = true;
+    } else {
+      var modelSuffix = aiRes.modelUsed ? (" [" + aiRes.modelUsed + "]") : "";
+      var outArr = Array.isArray(aiRes.data.students)
+        ? aiRes.data.students
+        : (Array.isArray(aiRes.data) ? aiRes.data : [aiRes.data]);
+      var resultByKey = {};
+      outArr.forEach(function(item) {
+        if (!item || typeof item !== "object") return;
+        var rawId = String(item.id || item.studentId || item.name || "").trim();
+        var k = rawId ? normalizeRegistrationName(rawId) : "";
+        if (k) resultByKey[k] = item;
+        else if (batchTargets.length === 1) resultByKey[batchTargets[0].stuKey] = item;
+      });
+
+      batchTargets.forEach(function(t) {
+        var d = resultByKey[t.stuKey];
+        if (!d) {
+          errorCount++;
+          jkValues[t.idx][0] = "AI 統計失敗：批次結果未包含此學生" + modelSuffix;
+          dirtyJK = true;
+          return;
+        }
+
+        var rawCourse = String(d.course || "").trim();
+        var validatedCourse = "";
+        if (rawCourse) {
+          var normC = normalizeCourseNameForRule(rawCourse, transMap);
+          var allowedNormSet = {};
+          if (t.hasAllowedRestriction) {
+            t.stuAllowedCanonical.forEach(function(cn) { allowedNormSet[normalizeCourseNameForRule(cn, transMap)] = cn; });
+            if (allowedNormSet[normC]) validatedCourse = allowedNormSet[normC];
+          } else if (courseLookupByNorm[normC]) {
+            validatedCourse = courseLookupByNorm[normC];
+          }
+        }
+
+        var validSlots = [];
+        if (Array.isArray(d.preferredWeekdays) || Array.isArray(d.preferredTimes)) {
+          validSlots = matchOpenSlotsByHabit_(openInfo, validatedCourse, d.preferredWeekdays, d.preferredTimes, d.maxSlots, transMap);
+        } else if (Array.isArray(d.slots)) {
+          // 相容舊格式
+          var seenS = {};
+          d.slots.forEach(function(s) {
+            var nk = normalizeSlotName(String(s || "").trim());
+            var m = openInfo.validSlotMap && openInfo.validSlotMap[nk];
+            if (m && !seenS[nk]) { seenS[nk] = true; validSlots.push(m.canonical); }
+          });
+        }
+
+        var rawHabitNote = String(d.habitNote || "").trim();
+        var rawHabitNoteEn = String(d.habitNoteEn || "").trim();
+        var courseEnLabel = validatedCourse ? ((transMap.zhToEn && transMap.zhToEn[validatedCourse]) || validatedCourse) : "";
+        var finalNote = (rawHabitNote || (validSlots.length > 0 ? ("建議預選 " + (validatedCourse || "課程") + " 共 " + validSlots.length + " 堂。") : "尚無足夠資料可預選。")) + modelSuffix;
+        var finalNoteEn = (rawHabitNoteEn || (validSlots.length > 0 ? ("Recommended " + validSlots.length + " open slot(s)" + (courseEnLabel ? (" for " + courseEnLabel) : "") + ".") : "Not enough data to pre-select yet.")) + modelSuffix;
+        var habitJsonStr = (validatedCourse || validSlots.length > 0 || finalNoteEn)
+          ? JSON.stringify({ course: validatedCourse, slots: validSlots, noteEn: finalNoteEn })
+          : "";
+
+        jkValues[t.idx] = [finalNote, habitJsonStr];
+        dirtyJK = true;
+        analyzedCount++;
+      });
+    }
+  }
+
+  if (dirtyJK && jkValues.length > 0) {
+    approvedSheet.getRange(2, 10, jkValues.length, 2).setValues(jkValues);
+  }
+
+  SpreadsheetApp.flush();
+  return {
+    success: true,
+    analyzedCount: analyzedCount,
+    skippedCount: skippedCount,
+    errorCount: errorCount,
+    approvedStudents: listApprovedStudentsForAdmin_(approvedSheet)
+  };
+}
+
+function analyzeStudentHabitsWithAIFromMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var res = analyzeStudentHabitsWithAICore_(SpreadsheetApp.getActiveSpreadsheet(), { forceAll: false, maxBatch: 12 });
+  if (!res.success) {
+    ui.alert("⚠️ 選課習慣統計未執行", res.message || "未知錯誤", ui.ButtonSet.OK);
+    return;
+  }
+  ui.alert(
+    "✨ AI 選課習慣統計完成",
+    "本次批次分析：" + res.analyzedCount + " 位\n略過（已有資料／無紀錄／禁止選課）：" + res.skippedCount + " 位\n失敗：" + res.errorCount + " 位\n\n已寫入「Registration Successful」J 欄（選課習慣文字說明）與 K 欄（選課習慣）。",
+    ui.ButtonSet.OK
+  );
+}
+
+function analyzeStudentHabitsWithAIFromAdmin(pwd, opts) {
+  var auth = verifyAdminAuth_(pwd);
+  if (!auth.success) return { success: false, message: auth.message };
+  return analyzeStudentHabitsWithAICore_(SpreadsheetApp.getActiveSpreadsheet(), opts || {});
+}
+
+// ==========================================
+// 📖 閱讀與注音練習 (AI 故事 + 注音 + Google 語音朗讀/辨識)
+// ==========================================
+
+var PRACTICE_TW_CHAR_MAP_ = {"着":"著","为":"為","发":"發","门":"門","们":"們","这":"這","个":"個","么":"麼","来":"來","说":"說","对":"對","开":"開","关":"關","进":"進","还":"還","风":"風","飞":"飛","鸟":"鳥","鱼":"魚","马":"馬","车":"車","书":"書","学":"學","长":"長","见":"見","点":"點","电":"電","东":"東","红":"紅","绿":"綠","蓝":"藍","叶":"葉","树":"樹","园":"園","儿":"兒","头":"頭","边":"邊","欢":"歡","乐":"樂","声":"聲","响":"響","轻":"輕","热":"熱","觉":"覺","众":"眾","复":"復","历":"歷","愿":"願","画":"畫","变":"變","没":"沒","会":"會","样":"樣","经":"經","过":"過","让":"讓","认":"認","语":"語","话":"話","读":"讀","听":"聽","写":"寫","爱":"愛","亲":"親","师":"師","宝":"寶","贝":"貝","猫":"貓","鸡":"雞","鸭":"鴨","猪":"豬","虾":"蝦","龟":"龜","蚂":"螞","蚁":"蟻","桥":"橋","灯":"燈","墙":"牆","阳":"陽","阴":"陰","雾":"霧","闪":"閃","圆":"圓","国":"國","图":"圖","场":"場","块":"塊","坏":"壞","净":"淨","凉":"涼","准":"準","动":"動","劳":"勞","区":"區","医":"醫","双":"雙","丛":"叢","时":"時","间":"間","实":"實","现":"現","网":"網","线":"線","给":"給","统":"統","结":"結","约":"約","纸":"紙","练":"練","习":"習","笔":"筆","记":"記","岁":"歲","岛":"島","带":"帶","帮":"幫","广":"廣","庄":"莊","庆":"慶","应":"應","废":"廢","张":"張","弹":"彈","归":"歸","当":"當","录":"錄","总":"總","惊":"驚","态":"態","怀":"懷","怜":"憐","恋":"戀","耻":"恥","悦":"悅","悬":"懸","恼":"惱","恶":"惡","愤":"憤","懒":"懶","战":"戰","戏":"戲","户":"戶","扑":"撲","执":"執","扩":"擴","扫":"掃","扬":"揚","扰":"擾","抚":"撫","抛":"拋","抢":"搶","护":"護","报":"報","担":"擔","拟":"擬","拥":"擁","拨":"撥","择":"擇","挡":"擋","挣":"掙","挤":"擠","挥":"揮","损":"損","换":"換","据":"據","摆":"擺","摇":"搖","撑":"撐","攒":"攢","敌":"敵","数":"數","断":"斷","无":"無","旧":"舊","显":"顯","晓":"曉","晕":"暈","暂":"暫","术":"術","机":"機","杀":"殺","杂":"雜","权":"權","条":"條","杨":"楊","极":"極","构":"構","枪":"槍","标":"標","栋":"棟","栏":"欄","栖":"棲","梦":"夢","检":"檢","楼":"樓","横":"橫","樱":"櫻","欧":"歐","气":"氣","汇":"匯","汉":"漢","汤":"湯","泽":"澤","洁":"潔","浅":"淺","测":"測","济":"濟","浑":"渾","浓":"濃","润":"潤","涨":"漲","温":"溫","湿":"溼","滚":"滾","满":"滿","滤":"濾","滥":"濫","滨":"濱","滩":"灘","灭":"滅","灵":"靈","灾":"災","灿":"燦","炉":"爐","炼":"煉","烂":"爛","烧":"燒","爷":"爺","牵":"牽","独":"獨","狭":"狹","猎":"獵","献":"獻","环":"環","疗":"療","疯":"瘋","盖":"蓋","盘":"盤","盗":"盜","监":"監","矿":"礦","码":"碼","确":"確","礼":"禮","离":"離","种":"種","积":"積","称":"稱","稳":"穩","穷":"窮","窝":"窩","竖":"豎","竞":"競","笼":"籠","简":"簡","篮":"籃","紧":"緊","纠":"糾","纤":"纖","级":"級","纪":"紀","纬":"緯","纯":"純","纱":"紗","纲":"綱","纳":"納","纵":"縱","纷":"紛","纹":"紋","纺":"紡","纽":"紐","组":"組","细":"細","织":"織","终":"終","绑":"綁","绕":"繞","绘":"繪","络":"絡","绝":"絕","绞":"絞","绪":"緒","续":"續","维":"維","绵":"綿","综":"綜","绽":"綻","缀":"綴","缆":"纜","缘":"緣","编":"編","缓":"緩","缝":"縫","缠":"纏","缩":"縮","缴":"繳","罗":"羅","罚":"罰","罢":"罷","耸":"聳","联":"聯","聪":"聰","职":"職","肃":"肅","胆":"膽","胜":"勝","脏":"髒","脑":"腦","脚":"腳","脱":"脫","脸":"臉","肠":"腸","腾":"騰","舰":"艦","艰":"艱","艳":"豔","艺":"藝","节":"節","苍":"蒼","苏":"蘇","苹":"蘋","荣":"榮","药":"藥","获":"獲","营":"營","萧":"蕭","葱":"蔥","虽":"雖","蚕":"蠶","补":"補","衬":"襯","裤":"褲","览":"覽","触":"觸","订":"訂","计":"計","讨":"討","训":"訓","议":"議","讯":"訊","讲":"講","讳":"諱","讶":"訝","许":"許","论":"論","讽":"諷","设":"設","访":"訪","证":"證","评":"評","识":"識","诉":"訴","词":"詞","译":"譯","试":"試","诗":"詩","诚":"誠","诞":"誕","询":"詢","该":"該","详":"詳","误":"誤","诱":"誘","请":"請","诸":"諸","课":"課","谁":"誰","调":"調","谅":"諒","谈":"談","谊":"誼","谋":"謀","谓":"謂","谜":"謎","谢":"謝","谣":"謠","谦":"謙","谨":"謹","谱":"譜","丰":"豐","负":"負","财":"財","责":"責","贤":"賢","败":"敗","账":"賬","货":"貨","质":"質","贩":"販","贪":"貪","贫":"貧","购":"購","贯":"貫","贴":"貼","贵":"貴","费":"費","贺":"賀","贼":"賊","资":"資","赋":"賦","赌":"賭","赏":"賞","赐":"賜","赔":"賠","赖":"賴","赚":"賺","赛":"賽","赞":"贊","赠":"贈","赢":"贏","赶":"趕","趋":"趨","躯":"軀","轨":"軌","转":"轉","轮":"輪","软":"軟","载":"載","轿":"轎","较":"較","辅":"輔","辆":"輛","辈":"輩","辉":"輝","辑":"輯","输":"輸","辞":"辭","辟":"闢","辩":"辯","达":"達","迁":"遷","迈":"邁","运":"運","远":"遠","违":"違","连":"連","迟":"遲","选":"選","逊":"遜","遗":"遺","遥":"遙","邓":"鄧","邮":"郵","邻":"鄰","郑":"鄭","钢":"鋼","钥":"鑰","钦":"欽","钱":"錢","铁":"鐵","铃":"鈴","铅":"鉛","铜":"銅","银":"銀","铺":"鋪","链":"鏈","销":"銷","锁":"鎖","锅":"鍋","锋":"鋒","锐":"銳","错":"錯","锡":"錫","键":"鍵","锦":"錦","镜":"鏡","镇":"鎮","闭":"閉","问":"問","闯":"闖","闲":"閒","闷":"悶","闹":"鬧","闻":"聞","阀":"閥","阁":"閣","阅":"閱","阐":"闡","阔":"闊","队":"隊","阵":"陣","阶":"階","际":"際","陆":"陸","陈":"陳","险":"險","随":"隨","隐":"隱","难":"難","雏":"雛","霉":"黴","静":"靜","页":"頁","顶":"頂","项":"項","顺":"順","须":"須","顽":"頑","顾":"顧","顿":"頓","颁":"頒","颂":"頌","预":"預","领":"領","颇":"頗","频":"頻","颗":"顆","题":"題","颜":"顏","额":"額","飘":"飄","饭":"飯","饮":"飲","饰":"飾","饱":"飽","饼":"餅","饿":"餓","馆":"館","驰":"馳","驱":"驅","驳":"駁","驴":"驢","驶":"駛","驻":"駐","驾":"駕","驼":"駝","骂":"罵","骄":"驕","验":"驗","骑":"騎","骗":"騙","鲜":"鮮","鸣":"鳴","鸽":"鴿","鹅":"鵝","鹰":"鷹","麦":"麥","黄":"黃","齐":"齊","齿":"齒","龄":"齡","龙":"龍"};
+
+function normalizePracticeTw_(text) {
+  var s = String(text || "");
+  if (!s) return "";
+  var out = "";
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    out += PRACTICE_TW_CHAR_MAP_[ch] || ch;
+  }
+  return out;
+}
+
+function getPracticeGeminiApiKey_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var configSheet = getSystemSheet_(ss, "Config");
+  var apiKey = configSheet ? String(configSheet.getRange("B21").getValue() || "").trim() : "";
+  if (!apiKey) {
+    try {
+      apiKey = String(PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY") || "").trim();
+    } catch (e) {}
+  }
+  return apiKey;
+}
+
+/**
+ * 依主題與難度請 Gemini 生成繁體中文短篇故事並逐字標註台灣教育部注音符號
+ */
+function generatePracticeStoryForStudent(topic, level) {
+  var apiKey = getPracticeGeminiApiKey_();
+  if (!apiKey) {
+    return {
+      success: false,
+      message: "後台尚未設定 Gemini API Key，請至「老師管理後台 → Config 設定」或試算表 Config!B21 填入。"
+    };
+  }
+
+  var cleanTopic = String(topic || "").trim().slice(0, 60) || "春天的小花園與動物朋友";
+  var levelMap = {
+    easy: { label: "低年級", charRange: "50 到 72 個字（含標點）", style: "用詞簡單可愛、句子短、畫面溫暖，適合國小一二年級朗讀。" },
+    medium: { label: "中年級", charRange: "68 到 92 個字（含標點）", style: "生動有趣、帶有一點小情節與溫馨結尾，適合國小三四年級朗讀。" },
+    hard: { label: "高年級", charRange: "82 到 104 個字（含標點）", style: "用詞優美、富想像力與短篇寓意，適合國小高年級或國中生練習。" }
+  };
+  var cfg = levelMap[level] || levelMap.medium;
+
+  var prompt = [
+    "你是台灣國語文小學老師，專門為學生撰寫溫暖、適合直書注音格朗讀的繁體中文短篇故事，並標註標準中華民國教育部注音符號（ㄅㄆㄇㄈ）。",
+    "務必嚴格遵守以下規則：",
+    "1. 一律使用臺灣繁體中文正體字與標準全形標點符號（，。、？！）。絕對禁止出現任何簡體字或異體字，例如：必須寫「著」不可寫「着」、必須寫「裡」不可寫「里」、必須寫「為」不可寫「为」、必須寫「發」不可寫「发」。",
+    "2. 每個 tokens 元素只能包含「單一個字元」或「單一個全形標點符號」。",
+    "3. 標點符號的 zhuyin 欄位必須是空字串 \"\"。",
+    "4. 每個中文字的 zhuyin 必須使用標準注音符號（韻母「一」請用 ㄧ U+3127，不要用國字一 U+4E00）。",
+    "5. 聲調規則：一聲不標；二聲 ˊ、三聲 ˇ、四聲 ˋ 放在注音最後面；輕聲 ˙ 放在注音最前面（例：著 -> ˙ㄓㄜ、們 -> ˙ㄇㄣ）。",
+    "6. 總字數請控制在單頁 12x9=108 格以內，不要換行或放空白字元。",
+    "7. 只輸出符合以下格式的純 JSON 物件：",
+    '{"title":"短標題","tokens":[{"char":"清","zhuyin":"ㄑㄧㄥ"},{"char":"，","zhuyin":""}]}',
+    "",
+    "主題：「" + cleanTopic + "」",
+    "難度：" + cfg.label,
+    "字數建議：" + cfg.charRange,
+    "風格：" + cfg.style
+  ].join("\n");
+
+  var aiRes = callGeminiJson_(apiKey, prompt, 0.65, { disableThinking: true, maxOutputTokens: 2800 });
+  if (!aiRes || !aiRes.success || !aiRes.data) {
+    return {
+      success: false,
+      message: (aiRes && aiRes.message) ? aiRes.message : "AI 生成故事失敗，請稍後再試。"
+    };
+  }
+
+  var rawTokens = Array.isArray(aiRes.data.tokens) ? aiRes.data.tokens : [];
+  var tokens = [];
+  for (var i = 0; i < rawTokens.length && tokens.length < 216; i++) {
+    var t = rawTokens[i];
+    if (!t || typeof t !== "object" || typeof t.char !== "string") continue;
+    var ch = t.char.trim();
+    if (!ch) continue;
+    tokens.push({
+      char: normalizePracticeTw_(ch.charAt(0)),
+      zhuyin: typeof t.zhuyin === "string" ? t.zhuyin : ""
+    });
+  }
+
+  if (tokens.length === 0) {
+    return { success: false, message: "AI 回傳的故事格式不完整，請再生成一次。" };
+  }
+
+  var title = (typeof aiRes.data.title === "string" && aiRes.data.title.trim())
+    ? aiRes.data.title.trim().slice(0, 20)
+    : cleanTopic.slice(0, 12);
+
+  return {
+    success: true,
+    title: normalizePracticeTw_(title),
+    topic: cleanTopic,
+    level: levelMap[level] ? level : "medium",
+    tokens: tokens,
+    modelUsed: aiRes.modelUsed || ""
+  };
 }

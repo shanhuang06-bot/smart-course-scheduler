@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Semester Registration & Schedule Preference System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -1692,7 +1695,7 @@
             line-height: 1.5;
         }
     </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body class="initial-boot-loading">
 
 <!-- 👑 老師登入後頂部出現跟隨畫面的按鍵切換 (只要沒登出或關視窗就不會登出) -->
@@ -1774,13 +1777,13 @@
         </div>
     </div>
 
-    <form id="selectionForm">
+    <form id="selectionForm" autocomplete="off">
         <!-- 第一步：填寫基本資訊 + 本期課程與時段摘要概覽 -->
         <div id="step1Container" class="form-section">
             <div class="section-title" id="secTitle1" data-zh="第一步：填寫基本資訊" data-en="Step 1: Basic Information">第一步：填寫基本資訊</div>
             <div class="form-group" style="max-width: 650px;">
                 <label for="studentName" id="lblStudentName" data-zh="學生ID(姓名-電話) *" data-en="Student ID (Name-Phone) *">學生ID(姓名-電話) <span style="color:red;">*</span></label>
-                <input type="text" id="studentName" name="studentName" placeholder="請輸入學生ID(姓名-電話)，例：王小明 0912345678" data-zh-placeholder="請輸入學生ID(姓名-電話)，例：王小明 0912345678" data-en-placeholder="Please enter student ID (Name Phone), e.g. John 0912345678" onkeydown="if(event.key==='Enter'){event.preventDefault();goToStep2();}" required>
+                <input type="text" id="studentName" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-autocomplete="none" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="請輸入學生ID(姓名-電話)，例：王小明 0912345678" data-zh-placeholder="請輸入學生ID(姓名-電話)，例：王小明 0912345678" data-en-placeholder="Please enter student ID (Name Phone), e.g. John 0912345678" onkeydown="if(event.key==='Enter'){event.preventDefault();goToStep2();}" required>
             </div>
             <input type="hidden" id="studentEmail" name="studentEmail" value="">
             <div style="text-align: right; margin-top: 20px;">
@@ -1818,28 +1821,17 @@
 
         <div id="step2PlusContainer" class="hidden">
             <div style="background: linear-gradient(135deg, #ebf8ff 0%, #e6fffa 100%); border: 1.5px solid #bee3f8; border-radius: 10px; padding: 12px 15px; margin-bottom: 18px; box-shadow: 0 2px 8px rgba(49, 130, 206, 0.08);">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <span style="font-size: 20px;">🤖</span>
-                        <strong id="aiModelTitle2" style="font-size: 14px; color: #2b6cb0;" data-zh="AI 智慧選課助理" data-en="AI Schedule Assistant">AI 智慧選課助理</strong>
-                        <span id="aiModelBadge2" style="font-size: 11px; background: #319795; color: white; padding: 2px 8px; border-radius: 10px; font-weight: bold; transition: all 0.3s;">Gemini Auto</span>
-                    </div>
-                    <button type="button" class="lang-toggle-btn" id="toggleAiBoxBtn" style="padding: 5px 12px; font-size: 12px;" onclick="toggleStep2AiBox()">
-                        <span id="toggleAiBoxBtnText" data-zh="▾ 展開 / 收合" data-en="▾ Toggle">▾ 展開 / 收合</span>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <span style="font-size: 20px;">🤖</span>
+                    <strong id="aiModelTitle2" style="font-size: 14px; color: #2b6cb0;" data-zh="AI 智慧選課助理" data-en="AI Schedule Assistant">AI 智慧選課助理</strong>
+                    <span id="aiModelBadge2" style="font-size: 11px; background: #319795; color: white; padding: 2px 8px; border-radius: 10px; font-weight: bold; transition: all 0.3s;">Gemini Auto</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                    <button type="button" class="search-submit-btn" id="aiSubmitBtn2" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 20px; min-height: 40px;" onclick="applyPrecomputedAiHabitSelection()">
+                        <span data-zh="✨ 一鍵帶入選課習慣" data-en="✨ Apply Schedule Habit">✨ 一鍵帶入選課習慣</span>
                     </button>
                 </div>
-                <div id="aiAssistantBody" style="margin-top: 10px;">
-                    <p style="font-size: 12px; color: #4a5568; margin: 0 0 10px 0;" data-zh="例：想報名國小一對一，每週二和週四下午兩點到四點（僅自動選課與時段，不會覆蓋您的帳號）" data-en="e.g. Elementary 1-on-1 on Tuesdays and Thursdays 14:00-16:00 (only selects course & slots)">
-                        例：想報名國小一對一，每週二和週四下午兩點到四點（僅自動選課與時段，不會覆蓋您的帳號）
-                    </p>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <input type="text" id="aiUserInput2" placeholder="例：我想選國中一對一，每週二和週四下午兩點到四點。" data-zh-placeholder="例：我想選國中一對一，每週二和週四下午兩點到四點。" data-en-placeholder="e.g. Middle School 1-on-1 on Tuesdays and Thursdays 14:00-16:00." onkeydown="if(event.key==='Enter'){event.preventDefault();triggerGeminiAiAssistant(2);}" style="flex: 1; min-width: 200px; padding: 9px 12px; font-size: 13px; border: 1px solid #cbd5e0; border-radius: 6px;">
-                        <button type="button" class="search-submit-btn" id="aiSubmitBtn2" style="display: inline-flex; align-items: center; gap: 4px; padding: 0 18px; min-height: 40px;" onclick="triggerGeminiAiAssistant(2)">
-                            <span data-zh="✨ AI 選課" data-en="✨ AI Select">✨ AI 選課</span>
-                        </button>
-                    </div>
-                    <div id="aiResponseNotice2" style="display: none; margin-top: 10px; font-size: 12px; font-weight: bold; color: #234e52; background: #c6f6d5; padding: 6px 10px; border-radius: 4px;"></div>
-                </div>
+                <div id="aiResponseNotice2" style="display: none; margin-top: 10px; font-size: 12px; font-weight: bold; color: #234e52; background: #c6f6d5; padding: 6px 10px; border-radius: 4px; line-height: 1.5;"></div>
             </div>
 
             <div style="background: #ebf8ff; border: 1px solid #bee3f8; border-radius: 8px; padding: 12px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -1858,6 +1850,9 @@
                 </button>
                 <button type="button" class="search-trigger-btn" id="openSearchModalBtn">
                     <span data-zh="🔍 查詢我已排定的課表與學費" data-en="🔍 View My Schedule & Tuition">🔍 查詢我已排定的課表與學費</span>
+                </button>
+                <button type="button" class="search-trigger-btn" id="openPracticeModalBtn" style="background-color: #6b8e5a;" onclick="if (window.openZhuyinPractice) window.openZhuyinPractice()">
+                    <span data-zh="📖 閱讀與注音練習" data-en="📖 Reading &amp; Zhuyin Practice">📖 閱讀與注音練習</span>
                 </button>
             </div>
 
@@ -2041,9 +2036,14 @@
     <!-- 2. 註冊成功同學設定分頁 (含全部禁止按鈕) -->
     <div id="tabApprovedStudents" class="admin-section">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-            <div style="font-weight:bold; font-size:15px; color:#2b6cb0;" data-zh="👤 註冊成功同學設定 (勾選限制可選課程，未勾選代表可選全部課程)" data-en="👤 Approved Students Course Restrictions (Check permitted courses, empty = all)">👤 註冊成功同學設定 (勾選限制可選課程，未勾選代表可選全部課程)</div>
+            <div>
+                <div style="font-weight:bold; font-size:15px; color:#2b6cb0;" data-zh="👤 註冊成功同學設定 (勾選限制可選課程，未勾選代表可選全部課程)" data-en="👤 Approved Students Course Restrictions (Check permitted courses, empty = all)">👤 註冊成功同學設定 (勾選限制可選課程，未勾選代表可選全部課程)</div>
+                <div id="adminHabitConfigHint" style="font-size:11px; color:#4a5568; margin-top:3px;"></div>
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                 <input type="text" id="adminApprovedSearchInput" placeholder="🔍 快速搜尋姓名、電話或 Email..." oninput="handleAdminApprovedFilter()" style="padding:6px 10px; font-size:12px; border:1px solid #cbd5e0; border-radius:6px; width:220px;">
+                <button type="button" class="admin-btn" style="background:#805ad5; padding:7px 12px;" onclick="adminAnalyzeStudentHabits(false)" data-zh="🤖 AI 統計未處理習慣" data-en="🤖 AI Analyze Missing Habits">🤖 AI 統計未處理習慣</button>
+                <button type="button" class="admin-btn" style="background:#6b46c1; padding:7px 12px;" onclick="adminAnalyzeStudentHabits(true)" data-zh="🔄 重新統計全部" data-en="🔄 Re-analyze All">🔄 重新統計全部</button>
                 <button type="button" class="admin-btn" style="background:#e53e3e; padding:7px 14px;" onclick="adminSetAllStudentsBlockStatus(true)">🚫 全體一鍵全部禁止</button>
                 <button type="button" class="admin-btn" style="background:#319795; padding:7px 14px;" onclick="adminSetAllStudentsBlockStatus(false)">🌐 全體一鍵全部允許</button>
                 <button type="button" class="admin-btn admin-btn-save" style="padding:7px 20px;" onclick="saveAllApprovedStudentsSettings()" data-zh="💾 儲存所有同學設定" data-en="💾 Save All Students Settings">💾 儲存所有同學設定</button>
@@ -2423,6 +2423,13 @@
                 <select id="cfgGmailAiAutoApprove">
                     <option value="true">true (開啟)</option>
                     <option value="false">false (關閉)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label data-zh="老師是否已開好課 (true=啟動 AI 選課習慣統計)" data-en="Course Schedule Ready (true = enable AI Habit Stats)">老師是否已開好課 (true=啟動 AI 選課習慣統計)</label>
+                <select id="cfgCourseOpened">
+                    <option value="true">true (已開好課，允許 AI 統計)</option>
+                    <option value="false">false (尚未開課)</option>
                 </select>
             </div>
             <div class="form-group">
@@ -3173,6 +3180,13 @@
     function safeSetStorage(key, val) {
         try { localStorage.setItem(key, val); } catch(e) {}
     }
+    function safeRemoveStorage(key) {
+        try { localStorage.removeItem(key); } catch(e) {}
+    }
+    function isRememberStudentEnabled() {
+        var v = safeGetStorage("ux_remember_student_enabled_v1");
+        return v === null ? true : v === "true";
+    }
 
     function getClientLocalTimeStr() {
         var now = new Date();
@@ -3300,7 +3314,6 @@
 
     var studentTimetableViewMode = "table"; // 預設固定使用課表表格，不自動切換為單日卡片；僅於手動點擊切換鈕時切換
     var activeMobileDayIndex = 0;
-    var step2AiCollapsed = null;
 
     function isMobileViewportOrDevice() {
         return isMobileDevice() || window.innerWidth <= 768;
@@ -3494,21 +3507,6 @@
         }
     }
 
-    function toggleStep2AiBox(forceState) {
-        var body = document.getElementById("aiAssistantBody");
-        var btnText = document.getElementById("toggleAiBoxBtnText");
-        if (!body) return;
-        if (typeof forceState === "boolean") step2AiCollapsed = forceState;
-        else step2AiCollapsed = !step2AiCollapsed;
-
-        body.style.display = step2AiCollapsed ? "none" : "block";
-        if (btnText) {
-            btnText.innerText = step2AiCollapsed
-                ? (currentLang === 'zh' ? "▸ 展開 AI 選課助理" : "▸ Expand AI Assistant")
-                : (currentLang === 'zh' ? "▾ 收合" : "▾ Collapse");
-        }
-    }
-
     window.addEventListener("resize", function() {
         updateDeviceLayout();
         recenterOpenModals_();
@@ -3636,17 +3634,7 @@
         }
     };
 
-    function showToast(message, type) {
-        if (!type) type = 'success';
-        var container = document.getElementById("toastContainer");
-        if (!container) return;
-        var toast = document.createElement("div");
-        toast.className = "custom-toast toast-" + type;
-        var icon = "💡";
-        if (type === 'success') icon = "✅";
-        if (type === 'error') icon = "❌";
-        if (type === 'warning') icon = "⚠️";
-        toast.innerHTML = "<span>" + icon + "</span><div>" + message + "</div>";
+    function showToast(message, type) {        if (!type) type = 'success';        var container = document.getElementById("toastContainer");        if (!container) return;        var toast = document.createElement("div");        toast.className = "custom-toast toast-" + type;        var icon = "💡";        if (type === 'success') icon = "✅";        if (type === 'error') icon = "❌";        if (type === 'warning') icon = "⚠️";        var rawMsg = String(message == null ? "" : message);        var singleEmojiRe = /^\s*([\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2139]\uFE0F?(?:\u200D[\u{1F300}-\u{1FAFF}\u2600-\u27BF\u2139]\uFE0F?)*)\s*/u;        var statusOnlyRe = /^[✅⚠️⚠❌💡ℹ️ℹ✓✔✖✗]+$/u;        var pickedCustom = false;        var emMatch;        while ((emMatch = rawMsg.match(singleEmojiRe))) {            var leadIcon = emMatch[1];            if (!pickedCustom && !statusOnlyRe.test(leadIcon) && type !== 'error' && type !== 'warning') {                icon = leadIcon;                pickedCustom = true;            }            rawMsg = rawMsg.slice(emMatch[0].length);        }        toast.innerHTML = "<span>" + icon + "</span><div>" + rawMsg + "</div>";
         container.appendChild(toast);
         setTimeout(function() {
             toast.style.animation = "toastSlideIn 0.3s ease reverse";
@@ -3883,9 +3871,22 @@
     }
 
     function toggleLanguage() {
+        var prevCourseRadio = document.querySelector('input[name="classType"]:checked');
+        var prevCourseZh = prevCourseRadio ? (prevCourseRadio.getAttribute("data-zh-name") || "") : "";
+        var prevCourseEn = prevCourseRadio ? (prevCourseRadio.getAttribute("data-en-name") || "") : "";
         currentLang = (currentLang === 'zh') ? 'en' : 'zh';
         applyLanguageToStaticUI();
         renderPricingData(cachedPricingData, window.currentStudentAllowedCourses || "");
+        if (prevCourseZh || prevCourseEn) {
+            document.querySelectorAll('input[name="classType"]').forEach(function(r) {
+                var rZh = r.getAttribute("data-zh-name") || "";
+                var rEn = r.getAttribute("data-en-name") || "";
+                if ((prevCourseZh && rZh === prevCourseZh) || (prevCourseEn && rEn === prevCourseEn)) {
+                    r.checked = true;
+                }
+            });
+            if (typeof window.uxRefreshCoursePills === "function") window.uxRefreshCoursePills();
+        }
         renderStep1LandingOverview();
         updateTimetableInteractiveState();
         renderTimetableHeaders();
@@ -3954,6 +3955,9 @@
         });
         var leg = document.getElementById("legendContainer");
         if (leg) leg.innerHTML = i18n[currentLang].legend;
+        if (typeof renderStep2AiHabitSummary_ === "function" && (window.currentStudentHabitNote || window.currentStudentHabitSlots)) renderStep2AiHabitSummary_();
+        if (typeof renderLastAiHabitNotice_ === "function" && window.lastAiHabitNoticeState) renderLastAiHabitNotice_();
+        if (typeof renderAdminHabitConfigHint_ === "function") renderAdminHabitConfigHint_();
         updateSelectedSlotsCountBadge();
         updatePulseStates();
     }
@@ -5043,8 +5047,11 @@
         if (typeof renderMobileDayCardView === "function" && studentTimetableViewMode === "card") renderMobileDayCardView();
         if (typeof updateSelectedSlotsCountBadge === "function") updateSelectedSlotsCountBadge();
 
-        var aiInput2 = document.getElementById("aiUserInput2");
-        if (aiInput2) aiInput2.value = "";
+        window.currentStudentHabitNote = "";
+        window.lastAiHabitNoticeState = null;
+        window.currentStudentHabitSlots = "";
+        window.teacherHabitFetchInProgress = false;
+        window.pendingApplyHabitAfterTeacherFetch = false;
         var aiNotice2 = document.getElementById("aiResponseNotice2");
         if (aiNotice2) {
             aiNotice2.innerText = "";
@@ -5100,10 +5107,25 @@
 
             if (nameInput) nameInput.value = authResponse.name + (teacherFlag ? "-teacher" : "");
             if (emailInput) emailInput.value = authResponse.email || "";
-            window.currentStudentAllowedCourses = authResponse.allowedCourses || ""; 
+            window.currentStudentAllowedCourses = authResponse.allowedCourses || "";
+            window.currentStudentHabitNote = authResponse.habitNote || "";
+            window.currentStudentHabitSlots = authResponse.habitSlots || "";
+            if (typeof renderStep2AiHabitSummary_ === "function") renderStep2AiHabitSummary_();
 
-            safeSetStorage("lastRegisteredStudentId", authResponse.name + (teacherFlag ? "-teacher" : ""));
-            safeSetStorage("lastTypedStudentId", authResponse.name + (teacherFlag ? "-teacher" : ""));
+            if (isRememberStudentEnabled()) {
+                safeSetStorage("lastRegisteredStudentId", authResponse.name + (teacherFlag ? "-teacher" : ""));
+                safeSetStorage("lastTypedStudentId", authResponse.name + (teacherFlag ? "-teacher" : ""));
+            } else {
+                safeRemoveStorage("lastRegisteredStudentId");
+                safeRemoveStorage("lastTypedStudentId");
+                safeRemoveStorage("ux_remember_student_id_v1");
+            }
+
+            if (authResponse.isAutoCompleted) {
+                showToast(currentLang === 'zh' 
+                    ? "🔍 已自動辨識唯一學生：" + authResponse.name 
+                    : "🔍 Auto-identified student: " + authResponse.name, "info");
+            }
 
             renderPricingData(cachedPricingData, window.currentStudentAllowedCourses);
             if (typeof updateTimetableInteractiveState === "function") updateTimetableInteractiveState();
@@ -5116,9 +5138,6 @@
 
             preloadStudentDataInBackground(authResponse.name);
 
-            if (step2AiCollapsed === null) {
-                toggleStep2AiBox(isMobileViewportOrDevice());
-            }
             applyStudentTimetableViewMode();
 
             var badge1 = document.getElementById("stepBadge1"), badge2 = document.getElementById("stepBadge2");
@@ -5134,16 +5153,47 @@
         }
 
         if (teacherFlag) {
-            if (!currentTeacherAdminPassword) {
-                showToast(currentLang === 'zh' ? "教師模式需要先登入老師管理控制台。" : "Please log in to the Teacher Admin Console before using teacher mode.", "warning");
-                return;
+            var previewStu = null;
+            var cleanKey = normalizeRegistrationName(cleanName);
+            if (typeof adminApprovedStudentsCache !== "undefined" && Array.isArray(adminApprovedStudentsCache)) {
+                previewStu = adminApprovedStudentsCache.find(function(s) { return normalizeRegistrationName(s.name) === cleanKey; }) || null;
             }
+            window.teacherHabitFetchInProgress = false;
+            window.pendingApplyHabitAfterTeacherFetch = false;
             proceedToStep2({
                 success: true,
                 name: cleanName,
                 email: "teacher",
-                allowedCourses: ""
+                allowedCourses: "",
+                habitNote: previewStu ? (previewStu.habitNote || "") : "",
+                habitSlots: previewStu ? (previewStu.habitSlots || "") : "",
+                isAutoCompleted: false
             });
+            // 教師模式未先開啟後台時，背景補查 Registration Successful 的 J/K 欄選課習慣
+            if (!previewStu && typeof google !== "undefined" && google.script && google.script.run) {
+                window.teacherHabitFetchInProgress = true;
+                google.script.run.withSuccessHandler(function(response) {
+                    var curKey = normalizeRegistrationName(lookupStudentName((document.getElementById("studentName") || {}).value || ""));
+                    window.teacherHabitFetchInProgress = false;
+                    if (curKey !== cleanKey) return;
+                    if (response && response.success) {
+                        window.currentStudentHabitNote = response.habitNote || "";
+                        window.currentStudentHabitSlots = response.habitSlots || "";
+                        if (typeof renderStep2AiHabitSummary_ === "function") renderStep2AiHabitSummary_();
+                    }
+                    if (window.pendingApplyHabitAfterTeacherFetch) {
+                        window.pendingApplyHabitAfterTeacherFetch = false;
+                        applyPrecomputedAiHabitSelection();
+                    }
+                }).withFailureHandler(function() {
+                    var curKey = normalizeRegistrationName(lookupStudentName((document.getElementById("studentName") || {}).value || ""));
+                    window.teacherHabitFetchInProgress = false;
+                    if (curKey === cleanKey && window.pendingApplyHabitAfterTeacherFetch) {
+                        window.pendingApplyHabitAfterTeacherFetch = false;
+                        applyPrecomputedAiHabitSelection();
+                    }
+                }).verifyApprovedStudent(cleanName);
+            }
             return;
         }
 
@@ -5212,7 +5262,6 @@
             clientTime: getClientLocalTimeStr(),
             clientTimezone: getClientLocalTimezone()
         };
-        if (_teacherMode) formData.adminToken = currentTeacherAdminPassword;
 
         var submitBtn = document.getElementById("submitBtn");
         var originalBtnHtml = submitBtn.innerHTML;
@@ -5239,6 +5288,20 @@
 
                 openSignupSuccessModal(response);
                 showToast(i18n[currentLang].successAlert, "success");
+                if (response && response.courseOpenedAutoEnabled) {
+                    var cfgOpenedEl = document.getElementById("cfgCourseOpened");
+                    if (cfgOpenedEl) cfgOpenedEl.value = "true";
+                    if (typeof cachedAdminFullData !== "undefined" && cachedAdminFullData && cachedAdminFullData.config) {
+                        cachedAdminFullData.config.courseOpened = true;
+                    }
+                    if (typeof renderAdminHabitConfigHint_ === "function") renderAdminHabitConfigHint_();
+                    showToast(
+                        currentLang === 'zh'
+                            ? "⚙️ 老師選課已送出，Config!B33「老師是否已開好課」已自動設為 true"
+                            : "⚙️ Teacher schedule submitted; Config!B33 (Course Ready) auto-set to true",
+                        "info"
+                    );
+                }
                 resetSelectionKeepingStep2();
 
                 setTimeout(function() {
@@ -5520,11 +5583,18 @@
         startThreeMinuteAutoRefreshTimer();
         generateRandomBackgroundSymbols();
 
-        var rememberedId = safeGetStorage("lastRegisteredStudentId") || safeGetStorage("lastTypedStudentId");
         var studentNameEl = document.getElementById("studentName");
-        if (rememberedId && studentNameEl) {
-            studentNameEl.value = rememberedId;
-            preloadStudentDataInBackground(rememberedId);
+        if (isRememberStudentEnabled()) {
+            var rememberedId = safeGetStorage("ux_remember_student_id_v1") || safeGetStorage("lastRegisteredStudentId") || safeGetStorage("lastTypedStudentId");
+            if (rememberedId && studentNameEl) {
+                studentNameEl.value = rememberedId;
+                preloadStudentDataInBackground(rememberedId);
+            }
+        } else {
+            safeRemoveStorage("ux_remember_student_id_v1");
+            safeRemoveStorage("lastRegisteredStudentId");
+            safeRemoveStorage("lastTypedStudentId");
+            if (studentNameEl) studentNameEl.value = "";
         }
 
         if (studentNameEl) {
@@ -5536,7 +5606,12 @@
                 }
                 if (typeof updateTimetableInteractiveState === "function") updateTimetableInteractiveState();
                 clearTimeout(studentInputDebounceTimer);
-                if (typedVal) safeSetStorage("lastTypedStudentId", typedVal);
+                if (typedVal && isRememberStudentEnabled()) {
+                    safeSetStorage("lastTypedStudentId", typedVal);
+                } else if (!isRememberStudentEnabled()) {
+                    safeRemoveStorage("lastTypedStudentId");
+                    safeRemoveStorage("ux_remember_student_id_v1");
+                }
                 if (typedVal.length >= 2) {
                     studentInputDebounceTimer = setTimeout(function() { 
                         preloadStudentDataInBackground(typedVal); 
@@ -8059,10 +8134,16 @@ function saveStudentSettings() {
         google.script.run.withSuccessHandler(function(res) {
             hideAdminMask();
             if (res && res.success) {
+                var cfgOpenedResetEl = document.getElementById("cfgCourseOpened");
+                if (cfgOpenedResetEl) cfgOpenedResetEl.value = "false";
+                if (typeof cachedAdminFullData !== "undefined" && cachedAdminFullData && cachedAdminFullData.config) {
+                    cachedAdminFullData.config.courseOpened = false;
+                }
+                if (typeof renderAdminHabitConfigHint_ === "function") renderAdminHabitConfigHint_();
                 showToast(
                     currentLang === 'zh'
-                        ? ("🎉 新學期換季初始化完成！新起始日：" + res.nextStartDate + "，已自動套用 " + res.appliedCount + " 個常態時段。")
-                        : ("🎉 Next quarter initialized! Start date: " + res.nextStartDate + ", applied " + res.appliedCount + " recurring slots."),
+                        ? ("🎉 新學期換季初始化完成！新起始日：" + res.nextStartDate + "，已自動套用 " + res.appliedCount + " 個常態時段，Config!B33 已重設為 false，並清空 K 欄預選（保留 J 欄文字說明）。")
+                        : ("🎉 Next quarter initialized! Start date: " + res.nextStartDate + ", applied " + res.appliedCount + " recurring slots, Config!B33 reset to false, pre-selected slots cleared (notes kept)."),
                     "success"
                 );
                 refreshTeacherAdminData();
@@ -8892,7 +8973,10 @@ function saveStudentSettings() {
         if (cfgGmailHourlyEl) cfgGmailHourlyEl.value = cfg.gmailAiHourlyEnabled ? "true" : "false";
         var cfgGmailAutoApproveEl = document.getElementById("cfgGmailAiAutoApprove");
         if (cfgGmailAutoApproveEl) cfgGmailAutoApproveEl.value = cfg.gmailAiAutoApprove ? "true" : "false";
+        var cfgCourseOpenedEl = document.getElementById("cfgCourseOpened");
+        if (cfgCourseOpenedEl) cfgCourseOpenedEl.value = cfg.courseOpened ? "true" : "false";
         if (typeof renderAdminGmailAutoConfigHint_ === "function") renderAdminGmailAutoConfigHint_(cfg);
+        if (typeof renderAdminHabitConfigHint_ === "function") renderAdminHabitConfigHint_(cfg);
         document.getElementById("cfgPageTitle").value = cfg.pageTitle || "";
         document.getElementById("cfgAutoClearDays").value = cfg.autoClearDays || 365;
         document.getElementById("cfgAutoBackupDays").value = cfg.autoBackupDays || 0;
@@ -10610,9 +10694,10 @@ window.copySlotClassStudentsFromGrid = copySlotClassStudentsFromGrid;
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th style="width:180px;">${currentLang === 'zh' ? '學生ID (姓名-電話)' : 'Student ID'}</th>
-                        <th style="width:200px;">Email</th>
+                        <th style="width:165px;">${currentLang === 'zh' ? '學生ID (姓名-電話)' : 'Student ID'}</th>
+                        <th style="width:185px;">Email</th>
                         <th>${currentLang === 'zh' ? '允許選修之課程設定' : 'Allowed Courses Settings'}</th>
+                        <th style="min-width:240px;">${currentLang === 'zh' ? '選課習慣(文字說明) / 預選' : 'AI Habit Note & Preselect'}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -10660,17 +10745,173 @@ window.copySlotClassStudentsFromGrid = copySlotClassStudentsFromGrid;
             }
             courseCheckboxesHtml += "</div>";
 
+            var habitParsed = parseAiHabitSlotsPayload_(stu.habitSlots || "");
+            var habitNoteText = currentLang === 'en'
+                ? (habitParsed.noteEn || (String(stu.habitNote || "").trim() && !/[\u4e00-\u9fff]/.test(String(stu.habitNote || "")) ? String(stu.habitNote || "").trim() : (habitParsed.slotCount > 0 ? (habitParsed.slotCount + " slot(s) ready") : "")))
+                : String(stu.habitNote || "").trim();
+            var habitSlotBtnLabel = habitParsed.slotCount > 0
+                ? ((habitParsed.course ? (escapeHtmlText_(habitParsed.course) + " · ") : "") + habitParsed.slotCount + (currentLang === 'zh' ? " 堂可預選" : " slots"))
+                : (currentLang === 'zh' ? "尚未產生預選" : "No preselect");
+            var habitSlotBtnHtml = habitParsed.slotCount > 0
+                ? `<button type="button" class="admin-btn" style="background:#3182ce; color:#ffffff; padding:3px 9px; font-size:11px; font-weight:bold; cursor:pointer;" onclick="openTeacherHabitPreselectModal_(${sIdx})">${habitSlotBtnLabel}</button>`
+                : `<button type="button" class="admin-btn" disabled style="background:#e2e8f0; color:#718096; border:1px solid #cbd5e0; padding:3px 9px; font-size:11px; font-weight:bold; cursor:not-allowed; opacity:0.85;">${habitSlotBtnLabel}</button>`;
+            var safeStuAttr = escapeHtmlText_(String(stu.name || "")).replace(/'/g, "&#39;");
+
             html += `
                 <tr>
                     <td><strong>${escapeHtmlText_(stu.name)}</strong></td>
                     <td>${escapeHtmlText_(stu.email)}</td>
                     <td>${courseCheckboxesHtml}</td>
+                    <td style="font-size:12px; line-height:1.45;">
+                        <div style="color:#2d3748; margin-bottom:4px;">${habitNoteText ? escapeHtmlText_(habitNoteText) : ('<span style="color:#a0aec0;">' + (currentLang === 'zh' ? '尚未統計' : 'Not analyzed yet') + '</span>')}</div>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            ${habitSlotBtnHtml}
+                            <button type="button" class="admin-btn" style="background:#805ad5; padding:3px 8px; font-size:11px;" onclick="adminAnalyzeSingleStudentHabit('${safeStuAttr}')">${currentLang === 'zh' ? '🤖 重算' : '🤖 Run'}</button>
+                        </div>
+                    </td>
                 </tr>
             `;
         });
 
         html += `</tbody></table>`;
         wrapper.innerHTML = html;
+    }
+
+    function renderAdminHabitConfigHint_(cfgOverride) {
+        var el = document.getElementById("adminHabitConfigHint");
+        if (!el) return;
+        var cfg = cfgOverride || (cachedAdminFullData && cachedAdminFullData.config) || {};
+        var opened = !!(cfg.courseOpened === true || String(cfg.courseOpened).toLowerCase() === "true");
+        if (currentLang === 'zh') {
+            el.innerText = opened
+                ? "⚙️ Config!B33 老師已開好課：開啟中（會查 Signups + Gmail + 課表 + 既有選課習慣文字說明，寫入 J/K 欄供學生一鍵預選）"
+                : "⚙️ Config!B33 老師已開好課：關閉（請先於系統設定切換為 true 再執行 AI 統計）";
+        } else {
+            el.innerText = opened
+                ? "⚙️ Config!B33 Course Ready: ON (reads Signups + Gmail + Timetable + existing habit notes into cols J/K)"
+                : "⚙️ Config!B33 Course Ready: OFF (set true in Config before running AI habit stats)";
+        }
+        el.style.color = opened ? "#2f855a" : "#b7791f";
+    }
+
+    function adminAnalyzeStudentHabits(forceAll) {
+        var msg = forceAll
+            ? (currentLang === 'zh' ? "確定要將全部學生批次一次交由 AI 重新統計，再由程式自動配對目前空檔（每批最多 12 位，需 Config!B33=true）嗎？" : "Batch re-analyze all students with AI and match open slots automatically (up to 12 per batch, requires B33=true)?")
+            : (currentLang === 'zh' ? "確定要將尚未處理的學生批次一次交由 AI 統計，再由程式自動配對目前空檔（每批最多 12 位，需 Config!B33=true）嗎？" : "Batch analyze unanalyzed students with AI and match open slots automatically (up to 12 per batch, requires B33=true)?");
+        if (!confirm(msg)) return;
+        showAdminMask();
+        google.script.run.withSuccessHandler(function(res) {
+            hideAdminMask();
+            if (!res || !res.success) {
+                showToast((res && res.message) || "AI 統計未執行", "warning");
+                return;
+            }
+            if (Array.isArray(res.approvedStudents)) {
+                if (cachedAdminFullData) cachedAdminFullData.approvedStudents = res.approvedStudents;
+                renderAdminApprovedStudentsList(res.approvedStudents);
+            }
+            showToast(
+                currentLang === 'zh'
+                    ? ("✨ AI 選課習慣完成：分析 " + (res.analyzedCount || 0) + " 位、略過 " + (res.skippedCount || 0) + " 位、失敗 " + (res.errorCount || 0) + " 位")
+                    : ("✨ Habits done: " + (res.analyzedCount || 0) + " analyzed, " + (res.skippedCount || 0) + " skipped, " + (res.errorCount || 0) + " failed"),
+                res.errorCount > 0 ? "warning" : "success"
+            );
+        }).withFailureHandler(function(err) {
+            hideAdminMask();
+            showToast("AI 統計失敗: " + (err && err.message ? err.message : String(err)), "error");
+        }).analyzeStudentHabitsWithAIFromAdmin(currentTeacherAdminPassword, { forceAll: !!forceAll, maxBatch: 12 });
+    }
+
+    function openTeacherHabitPreselectModal_(studentIndex) {
+        var stu = (typeof adminApprovedStudentsCache !== "undefined") ? adminApprovedStudentsCache[studentIndex] : null;
+        if (!stu) return;
+        var parsed = parseAiHabitSlotsPayload_(stu.habitSlots || "");
+        if (!parsed || parsed.slotCount === 0) return;
+
+        closeTeacherHabitPreselectModal_();
+
+        var displayNote = getLocalizedAiHabitNote_(stu.habitNote || "", parsed);
+        var slotsListHtml = parsed.slots.map(function(sl) {
+            return '<li style="padding:5px 8px; background:#ebf8ff; border:1px solid #bee3f8; border-radius:6px; color:#1a365d; font-size:13px; margin-bottom:5px;">' + escapeHtmlText_(sl) + '</li>';
+        }).join("");
+
+        var overlay = document.createElement("div");
+        overlay.id = "teacherHabitPreselectModalOverlay";
+        overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.45); display:flex; align-items:center; justify-content:center; z-index:10050; padding:16px;";
+        overlay.onclick = function(e) { if (e.target === overlay) closeTeacherHabitPreselectModal_(); };
+
+        var title = currentLang === 'zh' ? "✨ AI 預選時段檢視" : "✨ AI Pre-selected Slots";
+        var courseLine = parsed.course
+            ? ('<div style="margin-bottom:8px; font-size:13px; color:#2b6cb0; font-weight:bold;">' + (currentLang === 'zh' ? '課程：' : 'Course: ') + escapeHtmlText_(parsed.course) + '</div>')
+            : '';
+        var noteLine = displayNote
+            ? ('<div style="margin-bottom:10px; font-size:12px; color:#4a5568; background:#f7fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 10px; line-height:1.5;">' + escapeHtmlText_(displayNote) + '</div>')
+            : '';
+        var applyBtnText = currentLang === 'zh' ? "✨ 以教師模式帶入此學生選課" : "✨ Open & Apply in Teacher Mode";
+        var closeBtnText = currentLang === 'zh' ? "關閉" : "Close";
+
+        overlay.innerHTML =
+            '<div style="background:#ffffff; border-radius:12px; max-width:460px; width:100%; padding:18px 20px; box-shadow:0 12px 32px rgba(0,0,0,0.2); max-height:85vh; overflow-y:auto;">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">' +
+                    '<strong style="font-size:15px; color:#1a365d;">' + title + '</strong>' +
+                    '<button type="button" onclick="closeTeacherHabitPreselectModal_()" style="border:none; background:none; font-size:18px; color:#718096; cursor:pointer; padding:2px 6px;">✕</button>' +
+                '</div>' +
+                '<div style="font-size:13px; color:#2d3748; margin-bottom:8px;"><strong>' + escapeHtmlText_(stu.name) + '</strong></div>' +
+                courseLine +
+                noteLine +
+                '<div style="font-size:12px; color:#4a5568; font-weight:bold; margin-bottom:6px;">' + (currentLang === 'zh' ? ('可預選時段（共 ' + parsed.slotCount + ' 堂）') : ('Pre-selected slots (' + parsed.slotCount + ')')) + '</div>' +
+                '<ul style="list-style:none; padding:0; margin:0 0 14px 0;">' + slotsListHtml + '</ul>' +
+                '<div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">' +
+                    '<button type="button" class="admin-btn" style="background:#edf2f7; color:#2d3748; padding:7px 14px; font-size:12px;" onclick="closeTeacherHabitPreselectModal_()">' + closeBtnText + '</button>' +
+                    '<button type="button" class="admin-btn" style="background:#3182ce; color:#ffffff; padding:7px 14px; font-size:12px; font-weight:bold;" onclick="applyHabitPreselectAsTeacher_(' + studentIndex + ')">' + applyBtnText + '</button>' +
+                '</div>' +
+            '</div>';
+
+        document.body.appendChild(overlay);
+    }
+
+    function closeTeacherHabitPreselectModal_() {
+        var el = document.getElementById("teacherHabitPreselectModalOverlay");
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+
+    function applyHabitPreselectAsTeacher_(studentIndex) {
+        var stu = (typeof adminApprovedStudentsCache !== "undefined") ? adminApprovedStudentsCache[studentIndex] : null;
+        if (!stu) return;
+        closeTeacherHabitPreselectModal_();
+
+        var adminView = document.getElementById("teacherAdminAppView");
+        var studentView = document.getElementById("studentAppView");
+        if (adminView) { adminView.classList.add("hidden"); adminView.style.display = "none"; }
+        if (studentView) { studentView.classList.remove("hidden"); studentView.style.display = "block"; }
+        if (typeof hideTeacherStickyBar === "function") hideTeacherStickyBar();
+
+        var nameInput = document.getElementById("studentName");
+        if (nameInput) nameInput.value = String(stu.name || "") + "-teacher";
+        goToStep2();
+        setTimeout(function() {
+            if (typeof applyPrecomputedAiHabitSelection === "function") applyPrecomputedAiHabitSelection();
+        }, 60);
+    }
+
+    function adminAnalyzeSingleStudentHabit(studentName) {
+        if (!studentName) return;
+        showAdminMask();
+        google.script.run.withSuccessHandler(function(res) {
+            hideAdminMask();
+            if (!res || !res.success) {
+                showToast((res && res.message) || "AI 統計未執行", "warning");
+                return;
+            }
+            if (Array.isArray(res.approvedStudents)) {
+                if (cachedAdminFullData) cachedAdminFullData.approvedStudents = res.approvedStudents;
+                renderAdminApprovedStudentsList(res.approvedStudents);
+            }
+            showToast(currentLang === 'zh' ? ("✨ 已更新「" + studentName + "」的選課習慣與預選時段！") : ("✨ Updated habit for " + studentName), "success");
+        }).withFailureHandler(function(err) {
+            hideAdminMask();
+            showToast("AI 統計失敗: " + (err && err.message ? err.message : String(err)), "error");
+        }).analyzeStudentHabitsWithAIFromAdmin(currentTeacherAdminPassword, { studentName: studentName, maxBatch: 1 });
     }
 
     function setSingleStudentBlockStatus(studentIndex, isBlock) {
@@ -11478,6 +11719,7 @@ window.copySlotClassStudentsFromGrid = copySlotClassStudentsFromGrid;
             reminderEmailEnabled: document.getElementById("cfgReminderEmail").value,
             gmailAiHourlyEnabled: document.getElementById("cfgGmailAiHourly") ? document.getElementById("cfgGmailAiHourly").value : "false",
             gmailAiAutoApprove: document.getElementById("cfgGmailAiAutoApprove") ? document.getElementById("cfgGmailAiAutoApprove").value : "false",
+            courseOpened: document.getElementById("cfgCourseOpened") ? document.getElementById("cfgCourseOpened").value : "false",
             pageTitle: document.getElementById("cfgPageTitle").value.trim(),
             autoClearDays: document.getElementById("cfgAutoClearDays").value,
             autoBackupDays: document.getElementById("cfgAutoBackupDays").value,
@@ -12273,113 +12515,2687 @@ window.copySlotClassStudentsFromGrid = copySlotClassStudentsFromGrid;
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    function triggerGeminiAiAssistant(stepIndex) {
-        var idxSuffix = (stepIndex === 2) ? "2" : "";
-        var inputEl = document.getElementById("aiUserInput" + idxSuffix);
-        var prompt = inputEl ? inputEl.value.trim() : "";
+    function parseAiHabitSlotsPayload_(raw) {
+        var text = String(raw || "").trim();
+        if (!text) return { course: "", slots: [], slotCount: 0 };
+        try {
+            var parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) {
+                var first = parsed[0] || {};
+                var list = Array.isArray(first.slots) ? first.slots.filter(Boolean) : [];
+                return { course: String(first.course || first.courseName || "").trim(), slots: list, slotCount: list.length, noteEn: String(first.noteEn || first.habitNoteEn || "").trim() };
+            }
+            if (parsed && typeof parsed === "object") {
+                if (Array.isArray(parsed.courses) && parsed.courses.length > 0) {
+                    var primary = parsed.courses[0] || {};
+                    var cSlots = Array.isArray(primary.slots) ? primary.slots.filter(Boolean) : [];
+                    return { course: String(primary.course || primary.courseName || "").trim(), slots: cSlots, slotCount: cSlots.length, noteEn: String(parsed.noteEn || primary.noteEn || parsed.habitNoteEn || "").trim() };
+                }
+                var slotsArr = Array.isArray(parsed.slots) ? parsed.slots.map(function(s) { return String(s || "").trim(); }).filter(Boolean) : [];
+                return { course: String(parsed.course || parsed.courseName || "").trim(), slots: slotsArr, slotCount: slotsArr.length, noteEn: String(parsed.noteEn || parsed.habitNoteEn || "").trim() };
+            }
+        } catch (e) {}
+        var fallbackSlots = text.split("|").map(function(s) { return s.trim(); }).filter(Boolean);
+        return { course: "", slots: fallbackSlots, slotCount: fallbackSlots.length, noteEn: "" };
+    }
+
+    function getLocalizedAiHabitNote_(rawNote, parsed) {
+        var zhNote = String(rawNote || "").trim();
+        var enNote = (parsed && parsed.noteEn) ? String(parsed.noteEn).trim() : "";
+        if (currentLang === 'en') {
+            if (enNote) return enNote;
+            if (zhNote && !/[\u4e00-\u9fff]/.test(zhNote)) return zhNote;
+            if (parsed && parsed.slotCount > 0) {
+                var courseLabel = parsed.course ? String(parsed.course).trim() : "";
+                return "AI pre-selected " + parsed.slotCount + " open slot(s)" + (courseLabel ? (" for " + courseLabel) : "") + ". Click below to apply instantly.";
+            }
+            return "";
+        }
+        return zhNote;
+    }
+
+    function renderStep2AiHabitSummary_() {
+        var badgeEl = document.getElementById("aiModelBadge2");
+        var btnEl = document.getElementById("aiSubmitBtn2");
+        var parsed = parseAiHabitSlotsPayload_(window.currentStudentHabitSlots || "");
+        if (badgeEl) {
+            badgeEl.innerText = parsed.slotCount > 0 ? (currentLang === 'zh' ? "已就緒" : "Ready") : "Gemini Auto";
+            badgeEl.style.background = parsed.slotCount > 0 ? "#2f855a" : "#319795";
+        }
+        if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = "<span>" + (currentLang === 'zh' ? "✨ 一鍵帶入選課習慣" : "✨ Apply Schedule Habit") + "</span>";
+        }
+    }
+
+    function renderLastAiHabitNotice_() {
         var noticeEl2 = document.getElementById("aiResponseNotice2");
-        var aiBtn = document.getElementById("aiSubmitBtn" + (stepIndex === 2 ? "2" : "1"));
-        
-        if (!prompt) {
-            showToast(currentLang === 'zh' ? "請輸入您想說的話！" : "Please enter your request!", "warning");
+        var st = window.lastAiHabitNoticeState;
+        if (!noticeEl2 || !st) return;
+        if (st.mode === "empty") {
+            var localizedNote = getLocalizedAiHabitNote_(st.habitNote, st.parsed);
+            var emptyMsg = localizedNote || (currentLang === 'zh'
+                ? "尚無可預選的選課習慣資料（請直接於下方課表點選）。"
+                : "No pre-computed schedule habit available yet. Please select slots directly below.");
+            noticeEl2.style.background = "#fefcbf";
+            noticeEl2.style.color = "#744210";
+            noticeEl2.innerHTML = "<div class=\"ux-ai-notice-list\"><div class=\"ux-ai-notice-row\"><span>ℹ️</span><span>" + escapeHtmlText_(emptyMsg) + "</span></div></div>";
+            noticeEl2.style.display = "block";
+            return;
+        }
+        var formatSlotLabel = function(slotStr) {
+            var raw = String(slotStr || "").trim();
+            return (typeof translateHeader === "function") ? translateHeader(raw, currentLang) : raw;
+        };
+        var rows = [];
+        if (st.courseZh || st.courseEn) {
+            rows.push({
+                icon: "📚",
+                text: (currentLang === 'zh' ? "課程：" : "Course: ") + (currentLang === 'zh' ? (st.courseZh || st.courseEn) : (st.courseEn || st.courseZh)),
+                slots: [],
+                slotType: ""
+            });
+        }
+        if (st.hasSlots) {
+            rows.push({
+                icon: st.checkedCount > 0 ? "✅" : "ℹ️",
+                text: currentLang === 'zh' ? ("已預選 " + st.checkedCount + " 堂課") : ("Selected " + st.checkedCount + " slot(s)"),
+                slots: Array.isArray(st.checkedSlots) ? st.checkedSlots : [],
+                slotType: "ok"
+            });
+            if (st.skippedCount > 0) {
+                rows.push({
+                    icon: "⚠️",
+                    text: currentLang === 'zh' ? ("略過 " + st.skippedCount + " 堂已滿/不開放") : ("Skipped " + st.skippedCount + " unavailable"),
+                    slots: Array.isArray(st.skippedSlots) ? st.skippedSlots : [],
+                    slotType: "skip"
+                });
+            }
+        }
+        noticeEl2.style.background = st.checkedCount > 0 ? "#c6f6d5" : "#fefcbf";
+        noticeEl2.style.color = st.checkedCount > 0 ? "#234e52" : "#744210";
+        noticeEl2.style.padding = "8px 12px";
+        noticeEl2.innerHTML = "<div class=\"ux-ai-notice-list\">" + rows.map(function(row) {
+            var subHtml = "";
+            if (row.slots && row.slots.length > 0) {
+                var cls = row.slotType === "skip" ? "ux-ai-slot-chip skip" : "ux-ai-slot-chip ok";
+                subHtml = "<div class=\"ux-ai-slot-sublist\">" + row.slots.map(function(sl) {
+                    return "<span class=\"" + cls + "\">" + escapeHtmlText_(formatSlotLabel(sl)) + "</span>";
+                }).join("") + "</div>";
+            }
+            return "<div class=\"ux-ai-notice-group\"><div class=\"ux-ai-notice-row\"><span>" + row.icon + "</span><span>" + escapeHtmlText_(row.text) + "</span></div>" + subHtml + "</div>";
+        }).join("") + "</div>";
+        noticeEl2.style.display = "block";
+    }
+
+    function applyPrecomputedAiHabitSelection() {
+        var habitNote = String(window.currentStudentHabitNote || "").trim();
+        var parsed = parseAiHabitSlotsPayload_(window.currentStudentHabitSlots || "");
+
+        if (!parsed.course && parsed.slots.length === 0) {
+            if (window.teacherHabitFetchInProgress) {
+                window.pendingApplyHabitAfterTeacherFetch = true;
+                showToast(currentLang === 'zh' ? "⏳ 正在讀取該學生選課習慣，請稍候..." : "⏳ Loading student schedule habit...", "info");
+                return;
+            }
+            window.lastAiHabitNoticeState = { mode: "empty", habitNote: habitNote, parsed: parsed };
+            renderLastAiHabitNotice_();
+            var localizedEmpty = getLocalizedAiHabitNote_(habitNote, parsed) || (currentLang === 'zh'
+                ? "尚無可預選的 AI 選課習慣資料（請等待老師開好課並執行統計，或直接於下方課表點選）。"
+                : "No pre-computed AI habit selection available yet. Please wait for teacher analysis or select slots directly below.");
+            showToast(localizedEmpty, "warning");
             return;
         }
 
-        var originalBtnHtml = aiBtn ? aiBtn.innerHTML : "";
-        if (aiBtn) {
-            aiBtn.disabled = true;
-            aiBtn.innerHTML = "<span class=\"btn-spinner\"></span>AI 分析中...";
+        var matchedCourseZh = "";
+        var matchedCourseEn = "";
+        if (parsed.course) {
+            var normAiCourse = normalizeCourseNameForRule(parsed.course);
+            var radios = document.querySelectorAll('input[name="classType"]');
+            radios.forEach(function(r) {
+                var rZh = r.getAttribute("data-zh-name") || "";
+                var rEn = r.getAttribute("data-en-name") || "";
+                if (normalizeCourseNameForRule(rZh) === normAiCourse || normalizeCourseNameForRule(rEn) === normAiCourse) {
+                    r.checked = true;
+                    matchedCourseZh = rZh || rEn;
+                    matchedCourseEn = rEn || rZh;
+                }
+            });
+            updateTimetableInteractiveState();
+            updatePulseStates();
         }
 
-        if (noticeEl2) noticeEl2.style.display = "none";
-
-        google.script.run.withSuccessHandler(function(res) {
-            if (aiBtn) {
-                aiBtn.disabled = false;
-                aiBtn.innerHTML = originalBtnHtml;
-            }
-
-            if (!res || !res.success || !res.data) {
-                showToast((res && res.message) || "AI 解析失敗，請手動選課。", "error");
-                return;
-            }
-
-            var data = res.data;
-            var modelUsedRaw = res.modelUsed || "Gemini";
-            
-            var formattedModelName = modelUsedRaw
-                .replace(/^gemini-/i, "Gemini ")
-                .replace(/-/g, " ")
-                .replace(/\b\w/g, function(l) { return l.toUpperCase(); });
-
-            var bEl = document.getElementById("aiModelBadge2");
-            var tEl = document.getElementById("aiModelTitle2");
-            if (bEl) { bEl.innerText = formattedModelName; bEl.style.background = "#2b6cb0"; }
-            if (tEl) { tEl.innerText = (currentLang === 'zh') ? ("AI 智慧選課助理 (" + formattedModelName + ")") : ("AI Schedule Assistant (" + formattedModelName + ")"); }
-
-            var feedback = [];
-
-            var step1El = document.getElementById("step1Container");
-            var isStep2Active = step1El ? step1El.classList.contains("hidden") : false;
-            var curStudentVal = (document.getElementById("studentName") && document.getElementById("studentName").value.trim()) || "";
-            if (data.studentName && !(isStep2Active && curStudentVal)) {
-                var cleanedId = data.studentName.trim().replace(/\s+/g, " ").replace(/[\-_]/g, " ");
-                document.getElementById("studentName").value = cleanedId;
-                feedback.push("姓名: " + cleanedId);
-            }
-
-            if (data.courseName) {
-                var normAiCourse = normalizeCourseNameForRule(data.courseName);
-                var radios = document.querySelectorAll('input[name="classType"]');
-                radios.forEach(function(r) {
-                    var rZh = r.getAttribute("data-zh-name") || "";
-                    var rEn = r.getAttribute("data-en-name") || "";
-                    if (normalizeCourseNameForRule(rZh) === normAiCourse || normalizeCourseNameForRule(rEn) === normAiCourse) {
-                        r.checked = true;
-                        feedback.push("課程: " + (rZh || rEn));
-                    }
-                });
-                updateTimetableInteractiveState();
-                updatePulseStates();
-            }
-
-            var checkedCount = 0;
-            if (data.matchedSlots && data.matchedSlots.length > 0) {
-                var chks = document.querySelectorAll('input[name="selectedSlots"]');
-                chks.forEach(function(chk) {
-                    var chkVal = chk.value.replace("星期", "週").trim();
-                    var isMatch = data.matchedSlots.some(function(s) { return s.replace("星期", "週").trim() === chkVal; });
-                    if (isMatch && !chk.disabled) {
+        var checkedCount = 0;
+        var skippedCount = 0;
+        var checkedSlots = [];
+        var skippedSlots = [];
+        if (parsed.slots.length > 0) {
+            var normTargetMap = {};
+            parsed.slots.forEach(function(s) {
+                var cleanS = String(s || "").trim();
+                if (!cleanS) return;
+                var k = cleanS.replace("星期", "週").replace(/\s+/g, "").toLowerCase();
+                if (!normTargetMap[k]) normTargetMap[k] = cleanS;
+            });
+            var matchedAnyInDom = {};
+            var chks = document.querySelectorAll('input[name="selectedSlots"]');
+            chks.forEach(function(chk) {
+                var chkVal = String(chk.value || "").trim();
+                var chkKey = chkVal.replace("星期", "週").replace(/\s+/g, "").toLowerCase();
+                if (normTargetMap[chkKey]) {
+                    matchedAnyInDom[chkKey] = true;
+                    if (!chk.disabled) {
                         chk.checked = true;
                         checkedCount++;
+                        checkedSlots.push(chkVal || normTargetMap[chkKey]);
                     } else {
                         chk.checked = false;
+                        skippedCount++;
+                        skippedSlots.push(chkVal || normTargetMap[chkKey]);
                     }
-                });
-                feedback.push("已自動勾選 " + checkedCount + " 堂課");
+                } else {
+                    chk.checked = false;
+                }
+            });
+            Object.keys(normTargetMap).forEach(function(k) {
+                if (!matchedAnyInDom[k]) {
+                    skippedCount++;
+                    skippedSlots.push(normTargetMap[k]);
+                }
+            });
+            if (typeof parseSlotSortKey === "function") {
+                checkedSlots.sort(function(a, b) { return parseSlotSortKey(a) - parseSlotSortKey(b); });
+                skippedSlots.sort(function(a, b) { return parseSlotSortKey(a) - parseSlotSortKey(b); });
             }
+            if (typeof updateSelectedSlotsCountBadge === "function") updateSelectedSlotsCountBadge();
+            if (typeof renderMobileDayCardView === "function" && studentTimetableViewMode === "card") renderMobileDayCardView();
+        }
 
-            var replyText = "🤖 [" + formattedModelName + "] " + (data.replyMessage || '選課時段匹配完成！') + " (" + feedback.join(" · ") + ")";
-            if (noticeEl2) {
-                noticeEl2.innerText = replyText;
-                noticeEl2.style.display = "block";
-            }
-
-            var inputEl2 = document.getElementById("aiUserInput2");
-            if (inputEl2 && prompt) inputEl2.value = prompt;
-
-            showToast(currentLang === 'zh' ? ("✅ [" + formattedModelName + "] 已自動選取好課程與 " + checkedCount + " 個時段！") : ("✅ [" + formattedModelName + "] Auto-selected course & " + checkedCount + " slots!"), "success");
-
-        }).withFailureHandler(function(err) {
-            if (aiBtn) {
-                aiBtn.disabled = false;
-                aiBtn.innerHTML = originalBtnHtml;
-            }
-            showToast("AI 服務暫時無法連線，請手動選課。", "error");
-        }).parseSelectionWithGemini(prompt);
+        window.lastAiHabitNoticeState = {
+            mode: "applied",
+            habitNote: habitNote,
+            parsed: parsed,
+            courseZh: matchedCourseZh,
+            courseEn: matchedCourseEn,
+            hasSlots: parsed.slots.length > 0,
+            checkedCount: checkedCount,
+            skippedCount: skippedCount,
+            checkedSlots: checkedSlots,
+            skippedSlots: skippedSlots
+        };
+        renderLastAiHabitNotice_();
+        showToast(
+            currentLang === 'zh'
+                ? ("✅ 已直接套用 AI 選課習慣（共勾選 " + checkedCount + " 堂）！")
+                : ("✅ Applied AI habit (" + checkedCount + " slot(s) selected)!"),
+            checkedCount > 0 ? "success" : "warning"
+        );
     }
 
     applyLanguageToStaticUI();
+</script>
+
+<script id="uxEnhancementsInline">
+/**
+ * Student & Parent UX Enhancement Layer
+ * - Step 1: Remember Student ID + direct Schedule / Leave shortcut
+ * - Step 2 -> 3: Guided course badge, auto-scroll, and missing-course guard
+ * - Desktop sticky selection & tuition estimate bar
+ * - My Schedule table: inline Leave button jumping to Leave tab & auto-checking the exact slot
+ * - Leave tab: quick reason preset chips, selection summary bar, and submit button guard
+ * - Full EN / 繁中 bilingual sync
+ */
+(function () {
+  "use strict";
+
+  var REMEMBER_ENABLED_KEY = "ux_remember_student_enabled_v1";
+  var REMEMBER_ID_KEY = "ux_remember_student_id_v1";
+
+  var LEAVE_PRESETS = [
+    { key: "school", zh: "學校活動", en: "School activity" },
+    { key: "sick", zh: "身體不適", en: "Feeling unwell" },
+    { key: "family", zh: "家庭行程", en: "Family schedule" },
+    { key: "exam", zh: "考試複習", en: "Exam preparation" },
+    { key: "other", zh: "其他原因", en: "Other reason" }
+  ];
+
+  function getLang() {
+    return (typeof window.currentLang === "string" && window.currentLang === "zh") ? "zh" : "en";
+  }
+
+  function t(zh, en) {
+    return getLang() === "zh" ? zh : en;
+  }
+
+  function isDesktop() {
+    return window.innerWidth >= 769;
+  }
+
+  function setTextIfChanged(el, nextText) {
+    if (el && el.innerText !== nextText) {
+      el.innerText = nextText;
+    }
+  }
+
+  function injectStyles() {
+    if (document.getElementById("uxEnhancementStyles")) return;
+    var style = document.createElement("style");
+    style.id = "uxEnhancementStyles";
+    style.textContent =
+      ".ux-remember-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:13px;color:#4a5568;}" +
+      ".ux-remember-label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-weight:500;color:#2d3748;}" +
+      ".ux-remember-label input{width:15px;height:15px;margin:0;accent-color:#3182ce;cursor:pointer;}" +
+      ".ux-clear-remember-btn{background:none;border:none;color:#718096;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:4px;text-decoration:underline;transition:color .15s ease;}" +
+      ".ux-clear-remember-btn:hover{color:#c53030;background:#fff5f5;}" +
+      ".ux-quick-query-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;font-size:14px;font-weight:700;color:#2b6cb0;background:#ebf8ff;border:1.5px solid #90cdf4;border-radius:8px;cursor:pointer;transition:all .18s ease;}" +
+      ".ux-quick-query-btn:hover{background:#dbeafe;border-color:#63b3ed;color:#1e40af;}" +
+      ".ux-quick-query-btn:disabled{opacity:.6;cursor:wait;}" +
+      ".ux-active-course-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#1e40af;background:#ebf8ff;border:1px solid #90cdf4;margin-left:8px;vertical-align:middle;white-space:nowrap;}" +
+      ".ux-highlight-pulse{box-shadow:0 0 0 3px rgba(49,130,206,.45) !important;border-color:#3182ce !important;transition:box-shadow .25s ease,border-color .25s ease;}" +
+      ".ux-desktop-sticky-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);z-index:1040;display:none;align-items:center;justify-content:space-between;gap:16px;min-width:min(680px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:10px 16px;background:rgba(255,255,255,.97);border:1.5px solid #90cdf4;border-radius:12px;box-shadow:0 10px 28px rgba(43,108,176,.18);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;}" +
+      ".ux-desktop-sticky-bar.visible{display:flex;opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}" +
+      ".ux-desktop-sticky-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}" +
+      ".ux-desktop-sticky-count{font-size:14px;font-weight:800;color:#1a365d;font-variant-numeric:tabular-nums;}" +
+      ".ux-desktop-sticky-amount{font-size:13px;font-weight:700;color:#2b6cb0;background:#ebf8ff;border:1px solid #bee3f8;padding:2px 8px;border-radius:6px;font-variant-numeric:tabular-nums;}" +
+      ".ux-desktop-sticky-actions{display:flex;align-items:center;gap:8px;}" +
+      ".ux-sticky-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:7px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid transparent;transition:all .15s ease;white-space:nowrap;}" +
+      ".ux-sticky-btn-ghost{background:#f7fafc;color:#4a5568;border-color:#cbd5e0;}" +
+      ".ux-sticky-btn-ghost:hover{background:#edf2f7;color:#1a202c;}" +
+      ".ux-sticky-btn-preview{background:#ebf8ff;color:#2b6cb0;border-color:#90cdf4;}" +
+      ".ux-sticky-btn-preview:hover{background:#dbeafe;}" +
+      ".ux-sticky-btn-submit{background:#38a169;color:#fff;border-color:#2f855a;padding:7px 16px;}" +
+      ".ux-sticky-btn-submit:hover{background:#2f855a;}" +
+      "@media (max-width:768px){.ux-desktop-sticky-bar,.ux-desktop-sticky-bar.visible{display:none !important;}}" +
+      ".ux-schedule-leave-shortcut{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding:9px 12px;background:#fffaf0;border:1px solid #fbd38d;border-radius:8px;font-size:13px;color:#7b341e;}" +
+      ".ux-schedule-leave-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:7px;border:none;background:#dd6b20;color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s ease;}" +
+      ".ux-schedule-leave-btn:hover{background:#c05621;}" +
+      ".ux-leave-presets-wrap{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:4px 0 8px 0;}" +
+      ".ux-leave-preset-chip{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid #fbd38d;background:#fffaf0;color:#9c4221;cursor:pointer;transition:all .15s ease;}" +
+      ".ux-leave-preset-chip:hover{background:#feebc8;border-color:#ed8936;}" +
+      ".ux-leave-preset-chip.active{background:#dd6b20;color:#fff;border-color:#c05621;}" +
+      ".ux-leave-summary-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;padding:8px 10px;border-radius:7px;font-size:12px;font-weight:600;background:#f7fafc;border:1px solid #e2e8f0;color:#4a5568;}" +
+      ".ux-leave-summary-bar.ready{background:#fffaf0;border-color:#fbd38d;color:#9c4221;}" +
+      ".ux-cell-leave-wrap{display:flex;justify-content:center;margin-top:4px;}" +
+      ".ux-cell-leave-btn{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:5px;border:1px solid #ed8936;background:#fffaf0;color:#c05621;font-size:11px;font-weight:700;line-height:1.3;cursor:pointer;white-space:nowrap;transition:all .15s ease;}" +
+      ".ux-cell-leave-btn:hover{background:#dd6b20;border-color:#c05621;color:#ffffff;}" +
+      ".ux-cell-leave-status{display:inline-block;padding:1px 6px;border-radius:4px;background:#fefcbf;border:1px solid #f6e05e;color:#975a16;font-size:10px;font-weight:700;line-height:1.3;white-space:nowrap;}" +
+      "#btnSubmitModalLeave:disabled{opacity:.5 !important;cursor:not-allowed !important;}" +
+      ".ux-ai-notice-list{display:flex;flex-direction:column;gap:6px;}" +
+      ".ux-ai-notice-group{padding:4px 2px 6px 2px;border-bottom:1px dashed rgba(35,78,82,.18);}" +
+      ".ux-ai-notice-group:last-child{border-bottom:none;padding-bottom:2px;}" +
+      ".ux-ai-notice-row{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;line-height:1.45;}" +
+      ".ux-ai-slot-sublist{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;padding-left:23px;}" +
+      ".ux-ai-slot-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums;}" +
+      ".ux-ai-slot-chip.ok{background:rgba(255,255,255,.78);color:#22543d;border:1px solid #9ae6b4;}" +
+      ".ux-ai-slot-chip.skip{background:rgba(255,250,235,.92);color:#975a16;border:1px solid #f6ad55;}" +
+      ".ux-collapse-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;cursor:pointer;user-select:none;}" +
+      ".ux-collapse-header-left{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0;cursor:pointer;}" +
+      ".ux-collapse-toggle-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:7px;border:1px solid #bee3f8;background:#ebf8ff;color:#2b6cb0;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .15s ease;}" +
+      ".ux-collapse-toggle-btn:hover{background:#dbeafe;border-color:#63b3ed;color:#1e40af;}" +
+      ".ux-collapse-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#edf2f7;color:#2d3748;border:1px solid #cbd5e0;white-space:nowrap;}" +
+      ".ux-section-collapsed.section-loader-container{min-height:0 !important;padding:14px 20px !important;}" +
+      ".ux-section-collapsed #uxStep2Body,.ux-section-collapsed #uxStep3Body{display:none !important;}" +
+      ".ux-section-collapsed #uxStep2HeaderRow,.ux-section-collapsed #uxStep3HeaderRow{margin-bottom:0 !important;}" +
+      ".ux-step3-actions-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}" +
+      ".ux-section-collapsed .ux-collapse-toggle-btn{background:#3182ce;border-color:#2b6cb0;color:#ffffff;}" +
+      ".ux-section-collapsed .ux-collapse-toggle-btn:hover{background:#2b6cb0;}" +
+      "body.ux-has-desktop-sticky{padding-bottom:84px;}";
+    document.head.appendChild(style);
+  }
+
+  // ---------------------------------------------------
+  // 1. Step 1: Remember Student ID + Direct Query/Leave
+  // ---------------------------------------------------
+  function getRememberEnabled() {
+    try {
+      var v = window.localStorage.getItem(REMEMBER_ENABLED_KEY);
+      return v === null ? true : v === "true";
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function clearAllSavedStudentIds() {
+    try {
+      window.localStorage.removeItem(REMEMBER_ID_KEY);
+      window.localStorage.removeItem("lastRegisteredStudentId");
+      window.localStorage.removeItem("lastTypedStudentId");
+    } catch (e) {}
+  }
+
+  function setRememberEnabled(flag) {
+    try {
+      window.localStorage.setItem(REMEMBER_ENABLED_KEY, flag ? "true" : "false");
+      if (!flag) clearAllSavedStudentIds();
+    } catch (e) {}
+  }
+
+  function saveRememberedId(val) {
+    try {
+      if (getRememberEnabled() && val) {
+        var trimmed = String(val).trim();
+        window.localStorage.setItem(REMEMBER_ID_KEY, trimmed);
+        window.localStorage.setItem("lastTypedStudentId", trimmed);
+      } else if (!getRememberEnabled()) {
+        clearAllSavedStudentIds();
+      }
+    } catch (e) {}
+  }
+
+  function getRememberedId() {
+    try {
+      return (
+        window.localStorage.getItem(REMEMBER_ID_KEY) ||
+        window.localStorage.getItem("lastRegisteredStudentId") ||
+        window.localStorage.getItem("lastTypedStudentId") ||
+        ""
+      );
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function clearRememberedId() {
+    clearAllSavedStudentIds();
+    var input = document.getElementById("studentName");
+    if (input) {
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    }
+    syncClearRememberBtn();
+    if (typeof window.showToast === "function") {
+      window.showToast(t("已清除記憶的學生 ID", "Cleared remembered Student ID"), "info");
+    }
+  }
+
+  function syncClearRememberBtn() {
+    var clearBtn = document.getElementById("uxClearRememberBtn");
+    if (!clearBtn) return;
+    clearBtn.style.display = getRememberedId() ? "inline-block" : "none";
+  }
+
+  function setupStep1Enhancements() {
+    var input = document.getElementById("studentName");
+    if (input && !document.getElementById("uxRememberRow")) {
+      var row = document.createElement("div");
+      row.id = "uxRememberRow";
+      row.className = "ux-remember-row";
+
+      var label = document.createElement("label");
+      label.className = "ux-remember-label";
+      var chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.id = "uxRememberStudentChk";
+      chk.checked = getRememberEnabled();
+      chk.addEventListener("change", function () {
+        setRememberEnabled(chk.checked);
+        if (chk.checked && input.value.trim()) {
+          saveRememberedId(input.value.trim());
+        }
+        syncClearRememberBtn();
+      });
+
+      var txt = document.createElement("span");
+      txt.id = "uxRememberLabelText";
+      label.appendChild(chk);
+      label.appendChild(txt);
+
+      var clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.id = "uxClearRememberBtn";
+      clearBtn.className = "ux-clear-remember-btn";
+      clearBtn.addEventListener("click", clearRememberedId);
+
+      row.appendChild(label);
+      row.appendChild(clearBtn);
+      input.parentNode.insertBefore(row, input.nextSibling);
+
+      var saved = getRememberedId();
+      if (chk.checked && saved && !input.value.trim()) {
+        input.value = saved;
+      }
+      syncClearRememberBtn();
+    }
+
+    var nextBtn = document.getElementById("nextStepBtn");
+    if (nextBtn && !document.getElementById("uxQuickQueryBtn")) {
+      var qBtn = document.createElement("button");
+      qBtn.type = "button";
+      qBtn.id = "uxQuickQueryBtn";
+      qBtn.className = "ux-quick-query-btn";
+      qBtn.addEventListener("click", handleQuickQueryFromStep1);
+      nextBtn.parentNode.insertBefore(qBtn, nextBtn);
+    }
+
+    if (nextBtn && !nextBtn.dataset.uxHooked) {
+      nextBtn.dataset.uxHooked = "1";
+      nextBtn.addEventListener("click", function () {
+        var inp = document.getElementById("studentName");
+        if (inp && inp.value.trim()) {
+          saveRememberedId(inp.value.trim());
+          syncClearRememberBtn();
+        }
+      });
+    }
+  }
+
+  function handleQuickQueryFromStep1() {
+    var input = document.getElementById("studentName");
+    var qBtn = document.getElementById("uxQuickQueryBtn");
+    var sName = input ? input.value.trim() : "";
+    if (!sName) {
+      if (typeof window.showToast === "function") {
+        window.showToast(t("請先輸入學生 ID，即可直接查詢課表與請假", "Please enter Student ID first to view schedule or request leave"), "warning");
+      }
+      if (input) input.focus();
+      return;
+    }
+
+    if (qBtn) qBtn.disabled = true;
+    var openDirectly = function (resolvedName) {
+      if (qBtn) qBtn.disabled = false;
+      saveRememberedId(resolvedName || sName);
+      syncClearRememberBtn();
+      var openBtn = document.getElementById("openSearchModalBtn");
+      var qInput = document.getElementById("queryStudentName");
+      var searchBtn = document.getElementById("submitSearchBtn");
+      if (input && resolvedName) input.value = resolvedName;
+      if (openBtn) openBtn.click();
+      window.setTimeout(function () {
+        if (qInput) qInput.value = resolvedName || sName;
+        if (searchBtn) searchBtn.click();
+      }, 60);
+    };
+
+    if (typeof window.google !== "undefined" && window.google.script && window.google.script.run) {
+      window.google.script.run
+        .withSuccessHandler(function (res) {
+          if (res && res.success) {
+            openDirectly(res.name || sName);
+          } else {
+            if (qBtn) qBtn.disabled = false;
+            if (typeof window.showToast === "function") {
+              window.showToast((res && res.message) || t("查無此學生 ID", "Student ID not found"), "error");
+            }
+          }
+        })
+        .withFailureHandler(function () {
+          if (qBtn) qBtn.disabled = false;
+          if (typeof window.showToast === "function") {
+            window.showToast(t("驗證失敗，請稍後再試", "Verification failed, please retry"), "error");
+          }
+        })
+        .verifyApprovedStudent(sName);
+    } else {
+      openDirectly(sName);
+    }
+  }
+
+  // ---------------------------------------------------
+  // 2. Step 2 -> Step 3 Guided Selection & Active Badge
+  // ---------------------------------------------------
+  function getSelectedCourseLabel() {
+    var radio = document.querySelector('input[name="classType"]:checked');
+    if (!radio) return "";
+    var zh = radio.getAttribute("data-zh-name") || "";
+    var en = radio.getAttribute("data-en-name") || "";
+    if (zh || en) {
+      return getLang() === "zh" ? (zh || en) : (en || zh);
+    }
+    var card = radio.closest("label, .course-card, .card-radio");
+    if (card) {
+      var titleEl = card.querySelector(".course-name, strong, span");
+      if (titleEl && titleEl.textContent) {
+        return titleEl.textContent.split("\n")[0].trim();
+      }
+    }
+    return String(radio.value || "").split(" ($")[0].trim();
+  }
+
+  function updateActiveCourseBadge() {
+    var secTitle3 = document.getElementById("secTitle3");
+    if (!secTitle3) return;
+    var badge = document.getElementById("uxActiveCoursePill");
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.id = "uxActiveCoursePill";
+      badge.className = "ux-active-course-pill";
+      badge.style.marginLeft = "0";
+      secTitle3.parentNode.insertBefore(badge, secTitle3.nextSibling);
+    }
+    var courseLabel = getSelectedCourseLabel();
+    if (courseLabel) {
+      setTextIfChanged(badge, t("目前課程：", "Course: ") + courseLabel);
+      badge.style.display = "inline-flex";
+    } else {
+      badge.style.display = "none";
+    }
+  }
+
+  function isStepCollapsed(stepNum) {
+    var box = document.getElementById(stepNum === 2 ? "step2SectionBox" : "step3SectionBox");
+    return !!(box && box.classList.contains("ux-section-collapsed"));
+  }
+
+  function setStepCollapsed(stepNum, collapsed) {
+    var box = document.getElementById(stepNum === 2 ? "step2SectionBox" : "step3SectionBox");
+    var btn = document.getElementById(stepNum === 2 ? "uxStep2ToggleBtn" : "uxStep3ToggleBtn");
+    var header = document.getElementById(stepNum === 2 ? "uxStep2HeaderRow" : "uxStep3TitleToggle");
+    if (!box) return;
+    box.classList.toggle("ux-section-collapsed", !!collapsed);
+    if (btn) {
+      btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      setTextIfChanged(btn, collapsed ? t("展開 ▾", "Expand ▾") : t("收合 ▴", "Collapse ▴"));
+    }
+    if (header) {
+      header.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    }
+    updateCollapseSummaryPills();
+  }
+
+  function updateCollapseSummaryPills() {
+    var step2Pill = document.getElementById("uxStep2CoursePill");
+    if (step2Pill) {
+      var courseLabel = getSelectedCourseLabel();
+      if (courseLabel && isStepCollapsed(2)) {
+        setTextIfChanged(step2Pill, courseLabel);
+        step2Pill.style.display = "inline-flex";
+      } else {
+        step2Pill.style.display = "none";
+      }
+    }
+    var step3Pill = document.getElementById("uxStep3CountPill");
+    if (step3Pill) {
+      var count = document.querySelectorAll("input[name=\"selectedSlots\"]:checked").length;
+      if (count > 0 && isStepCollapsed(3)) {
+        setTextIfChanged(step3Pill, t("已選 " + count + " 堂", count + " selected"));
+        step3Pill.style.display = "inline-flex";
+      } else {
+        step3Pill.style.display = "none";
+      }
+    }
+    var b2 = document.getElementById("uxStep2ToggleBtn");
+    if (b2) setTextIfChanged(b2, isStepCollapsed(2) ? t("展開 ▾", "Expand ▾") : t("收合 ▴", "Collapse ▴"));
+    var b3 = document.getElementById("uxStep3ToggleBtn");
+    if (b3) setTextIfChanged(b3, isStepCollapsed(3) ? t("展開 ▾", "Expand ▾") : t("收合 ▴", "Collapse ▴"));
+  }
+
+  function setupCollapsibleStep2() {
+    var box = document.getElementById("step2SectionBox");
+    var title = document.getElementById("secTitle2");
+    if (!box || !title || document.getElementById("uxStep2HeaderRow")) return;
+    var body = document.createElement("div");
+    body.id = "uxStep2Body";
+    var fg = title.nextElementSibling;
+    while (fg) {
+      var next = fg.nextElementSibling;
+      body.appendChild(fg);
+      fg = next;
+    }
+    var header = document.createElement("div");
+    header.id = "uxStep2HeaderRow";
+    header.className = "ux-collapse-header";
+    header.style.marginBottom = "12px";
+    header.setAttribute("role", "button");
+    header.setAttribute("tabindex", "0");
+    header.setAttribute("aria-expanded", "true");
+    var left = document.createElement("div");
+    left.className = "ux-collapse-header-left";
+    title.style.marginBottom = "0";
+    left.appendChild(title);
+    var pill = document.createElement("span");
+    pill.id = "uxStep2CoursePill";
+    pill.className = "ux-collapse-pill";
+    pill.style.display = "none";
+    left.appendChild(pill);
+    var toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = "uxStep2ToggleBtn";
+    toggleBtn.className = "ux-collapse-toggle-btn";
+    toggleBtn.setAttribute("aria-expanded", "true");
+    toggleBtn.innerText = t("收合 ▴", "Collapse ▴");
+    var onToggle = function (evt) {
+      if (evt) evt.stopPropagation();
+      setStepCollapsed(2, !isStepCollapsed(2));
+    };
+    toggleBtn.addEventListener("click", onToggle);
+    header.addEventListener("click", function () { setStepCollapsed(2, !isStepCollapsed(2)); });
+    header.addEventListener("keydown", function (evt) {
+      if (evt.key === "Enter" || evt.key === " ") { evt.preventDefault(); setStepCollapsed(2, !isStepCollapsed(2)); }
+    });
+    header.appendChild(left);
+    header.appendChild(toggleBtn);
+    box.appendChild(header);
+    box.appendChild(body);
+  }
+
+  function setupCollapsibleStep3() {
+    var box = document.getElementById("step3SectionBox");
+    var title = document.getElementById("secTitle3");
+    if (!box || !title || document.getElementById("uxStep3HeaderRow")) return;
+    var header = title.parentNode;
+    header.id = "uxStep3HeaderRow";
+    var actionsWrap = header.children[1];
+    var left = document.createElement("div");
+    left.id = "uxStep3TitleToggle";
+    left.className = "ux-collapse-header-left";
+    left.setAttribute("role", "button");
+    left.setAttribute("tabindex", "0");
+    left.setAttribute("aria-expanded", "true");
+    header.insertBefore(left, title);
+    left.appendChild(title);
+    var activePill = document.getElementById("uxActiveCoursePill");
+    if (activePill) left.appendChild(activePill);
+    var countPill = document.createElement("span");
+    countPill.id = "uxStep3CountPill";
+    countPill.className = "ux-collapse-pill";
+    countPill.style.display = "none";
+    left.appendChild(countPill);
+    left.addEventListener("click", function () { setStepCollapsed(3, !isStepCollapsed(3)); });
+    left.addEventListener("keydown", function (evt) {
+      if (evt.key === "Enter" || evt.key === " ") { evt.preventDefault(); setStepCollapsed(3, !isStepCollapsed(3)); }
+    });
+    var toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.id = "uxStep3ToggleBtn";
+    toggleBtn.className = "ux-collapse-toggle-btn";
+    toggleBtn.setAttribute("aria-expanded", "true");
+    toggleBtn.innerText = t("收合 ▴", "Collapse ▴");
+    toggleBtn.addEventListener("click", function (evt) {
+      evt.stopPropagation();
+      setStepCollapsed(3, !isStepCollapsed(3));
+    });
+    header.style.borderLeft = "none";
+    header.style.paddingLeft = "0";
+    title.style.borderLeft = "4px solid #2b6cb0";
+    title.style.paddingLeft = "10px";
+    header.appendChild(toggleBtn);
+    var body = document.createElement("div");
+    body.id = "uxStep3Body";
+    if (actionsWrap) {
+      actionsWrap.className = "ux-step3-actions-row";
+      body.appendChild(actionsWrap);
+    }
+    var sib = header.nextElementSibling;
+    while (sib) {
+      var next = sib.nextElementSibling;
+      body.appendChild(sib);
+      sib = next;
+    }
+    box.appendChild(body);
+  }
+
+  function setupCourseGuidedFlow() {
+    document.addEventListener("change", function (e) {
+      var target = e.target;
+      if (!target) return;
+      if (target.name === "classType") {
+        updateActiveCourseBadge();
+        updateCollapseSummaryPills();
+        updateDesktopStickyBar();
+        setStepCollapsed(3, false);
+        var step3 = document.getElementById("step3SectionBox");
+        if (step3 && step3.offsetParent !== null) {
+          step3.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } else if (target.name === "selectedSlots") {
+        updateCollapseSummaryPills();
+        updateDesktopStickyBar();
+      } else if (target.classList && target.classList.contains("modal-leave-slot-chk")) {
+        updateLeaveSummaryUI();
+      }
+    }, true);
+
+    document.addEventListener("click", function (e) {
+      var target = e.target;
+      if (!target) return;
+      var slotInput = (target.name === "selectedSlots")
+        ? target
+        : (target.closest && target.closest("label") ? target.closest("label").querySelector('input[name="selectedSlots"]') : null);
+      if (!slotInput || slotInput.disabled) return;
+      var hasCourse = !!document.querySelector('input[name="classType"]:checked');
+      if (!hasCourse) {
+        var step2 = document.getElementById("step2SectionBox");
+        if (step2 && step2.offsetParent !== null) {
+          e.preventDefault();
+          e.stopPropagation();
+          setStepCollapsed(2, false);
+          step2.classList.add("ux-highlight-pulse");
+          step2.scrollIntoView({ behavior: "smooth", block: "center" });
+          window.setTimeout(function () { step2.classList.remove("ux-highlight-pulse"); }, 1800);
+          if (typeof window.showToast === "function") {
+            window.showToast(t("請先在第二步選擇要預約的課程", "Please select a course in Step 2 first"), "warning");
+          }
+        }
+      }
+    }, true);
+  }
+
+  // ---------------------------------------------------
+  // 3. Desktop Sticky Bottom Selection & Tuition Bar
+  // ---------------------------------------------------
+  function ensureDesktopStickyBar() {
+    var existing = document.getElementById("uxDesktopStickyBar");
+    if (existing) return existing;
+    var bar = document.createElement("div");
+    bar.id = "uxDesktopStickyBar";
+    bar.className = "ux-desktop-sticky-bar";
+    bar.innerHTML =
+      '<div class="ux-desktop-sticky-info">' +
+      '  <span id="uxStickyCountText" class="ux-desktop-sticky-count"></span>' +
+      '  <span id="uxStickyAmountText" class="ux-desktop-sticky-amount"></span>' +
+      '</div>' +
+      '<div class="ux-desktop-sticky-actions">' +
+      '  <button type="button" id="uxStickyClearBtn" class="ux-sticky-btn ux-sticky-btn-ghost"></button>' +
+      '  <button type="button" id="uxStickyPreviewBtn" class="ux-sticky-btn ux-sticky-btn-preview"></button>' +
+      '  <button type="button" id="uxStickySubmitBtn" class="ux-sticky-btn ux-sticky-btn-submit"></button>' +
+      '</div>';
+    document.body.appendChild(bar);
+
+    document.getElementById("uxStickyClearBtn").addEventListener("click", function () {
+      if (typeof window.clearAllSelectedSlots === "function") {
+        window.clearAllSelectedSlots();
+      }
+      window.setTimeout(updateDesktopStickyBar, 40);
+    });
+    document.getElementById("uxStickyPreviewBtn").addEventListener("click", function () {
+      if (typeof window.openPreviewTuitionModal === "function") {
+        window.openPreviewTuitionModal();
+      }
+    });
+    document.getElementById("uxStickySubmitBtn").addEventListener("click", function () {
+      var submitBtn = document.getElementById("submitBtn");
+      if (submitBtn) submitBtn.click();
+    });
+    return bar;
+  }
+
+  function updateDesktopStickyBar() {
+    var bar = ensureDesktopStickyBar();
+    var step3 = document.getElementById("step3SectionBox");
+    var adminView = document.getElementById("teacherAdminAppView");
+    var inAdmin = adminView && window.getComputedStyle(adminView).display !== "none";
+    var step3Visible = step3 && step3.offsetParent !== null && !inAdmin;
+
+    var checked = document.querySelectorAll('input[name="selectedSlots"]:checked');
+    var count = checked.length;
+
+    if (!isDesktop() || !step3Visible || count === 0) {
+      bar.classList.remove("visible");
+      document.body.classList.remove("ux-has-desktop-sticky");
+      return;
+    }
+
+    var due = 0;
+    try {
+      if (typeof window.calculateNetTuitionEstimate === "function") {
+        var est = window.calculateNetTuitionEstimate();
+        if (est && typeof est.currentSelectionNet === "number") {
+          due = est.currentSelectionNet;
+        }
+      }
+    } catch (e) {}
+
+    setTextIfChanged(document.getElementById("uxStickyCountText"), t("已選 " + count + " 堂", count + " slot(s) selected"));
+    setTextIfChanged(document.getElementById("uxStickyAmountText"), t("本次試算 $" + due, "Est. $" + due));
+    setTextIfChanged(document.getElementById("uxStickyClearBtn"), t("清空", "Clear"));
+    setTextIfChanged(document.getElementById("uxStickyPreviewBtn"), t("預覽學費", "Preview Fee"));
+    setTextIfChanged(document.getElementById("uxStickySubmitBtn"), t("確認送出", "Submit"));
+
+    bar.classList.add("visible");
+    document.body.classList.add("ux-has-desktop-sticky");
+  }
+
+  // ---------------------------------------------------
+  // 4. Streamlined Leave UX inside #studentSearchModal
+  // ---------------------------------------------------
+  function enhanceScheduleTabLeaveShortcut() {
+    var pane = document.getElementById("searchTabPane_schedule");
+    if (!pane || !pane.innerHTML.trim()) return;
+    if (pane.querySelector("#uxScheduleLeaveShortcut")) {
+      refreshScheduleShortcutText();
+      return;
+    }
+    var box = document.createElement("div");
+    box.id = "uxScheduleLeaveShortcut";
+    box.className = "ux-schedule-leave-shortcut";
+
+    var msg = document.createElement("span");
+    msg.id = "uxScheduleLeaveMsg";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "uxScheduleLeaveBtn";
+    btn.className = "ux-schedule-leave-btn";
+    btn.addEventListener("click", function () {
+      if (typeof window.switchStudentSearchTab === "function") {
+        window.switchStudentSearchTab("leaves");
+      }
+      window.setTimeout(enhanceLeaveTabUX, 60);
+    });
+
+    box.appendChild(msg);
+    box.appendChild(btn);
+    pane.insertBefore(box, pane.firstChild);
+    refreshScheduleShortcutText();
+  }
+
+  function refreshScheduleShortcutText() {
+    setTextIfChanged(
+      document.getElementById("uxScheduleLeaveMsg"),
+      t("需要調課或請假？點下方表格中課程的「請假」可直接帶入時段", "Need to request leave? Click Leave on any class cell to pre-select that slot")
+    );
+    setTextIfChanged(
+      document.getElementById("uxScheduleLeaveBtn"),
+      t("我要請假 ➔", "Request Leave ➔")
+    );
+  }
+
+  function normalizeSlotKey(str) {
+    return String(str || "")
+      .replace(/星期/g, "週")
+      .replace(/[（(]/g, "(")
+      .replace(/[)）]/g, ")")
+      .replace(/\s+/g, "")
+      .toLowerCase();
+  }
+
+  function normalizeCourseKey(name) {
+    var clean = String(name || "").split(" ($")[0].trim();
+    if (typeof window.normalizeCourseNameForRule === "function") {
+      try {
+        return String(window.normalizeCourseNameForRule(clean) || "").replace(/\s+/g, "").toLowerCase();
+      } catch (e) {}
+    }
+    return clean.replace(/\s+/g, "").toLowerCase();
+  }
+
+  function getScheduleHeadersForSeason(season) {
+    if (typeof window.getActiveSearchedHeaders === "function") {
+      try {
+        var hdrs = window.getActiveSearchedHeaders();
+        if (Array.isArray(hdrs) && hdrs.length > 0) return hdrs;
+      } catch (e) {}
+    }
+    var res = window.lastSearchResponse;
+    if (season === "previous" && res && Array.isArray(res.prevHeaders) && res.prevHeaders.length > 0) {
+      return res.prevHeaders;
+    }
+    return Array.isArray(window.globalHeaders) ? window.globalHeaders : [];
+  }
+
+  function getActiveLeaveMatchForSlot(fullSlot, courseName, season) {
+    var leaves = (window.activeQueryStudent && Array.isArray(window.activeQueryStudent.leaves))
+      ? window.activeQueryStudent.leaves
+      : [];
+    var normSlot = normalizeSlotKey(fullSlot);
+    var normCourse = normalizeCourseKey(courseName);
+    return leaves.find(function (lv) {
+      if (!lv) return false;
+      if (lv.status === "已拒絕" || lv.status === "Rejected") return false;
+      if ((lv.season || "current") !== season) return false;
+      return normalizeSlotKey(lv.dateTimeSlot) === normSlot && normalizeCourseKey(lv.courseName) === normCourse;
+    }) || null;
+  }
+
+  function jumpToLeaveForSlot(info) {
+    var student = window.activeQueryStudent;
+    if (!student || !Array.isArray(student.signups) || student.signups.length === 0) {
+      if (typeof window.showToast === "function") {
+        window.showToast(t("找不到可申請請假的課程資料", "No enrolled course data found for leave request"), "warning");
+      }
+      return;
+    }
+
+    var season = info.season || "current";
+    var fullSlot = info.fullSlot;
+    var normTargetSlot = normalizeSlotKey(fullSlot);
+    var normTargetCourse = normalizeCourseKey(info.course);
+
+    var matchedIdx = -1;
+    var findMatch = function (requireCourse, requireSlot) {
+      for (var i = 0; i < student.signups.length; i++) {
+        var su = student.signups[i];
+        if (!su || (su.season || "current") !== season) continue;
+        var normSuCourse = normalizeCourseKey(su.courseType);
+        if (requireCourse && normSuCourse !== normTargetCourse) continue;
+        if (requireSlot) {
+          var slotList = String(su.slotsStr || "").split("|").map(normalizeSlotKey).filter(Boolean);
+          if (slotList.indexOf(normTargetSlot) === -1) continue;
+        }
+        return i;
+      }
+      return -1;
+    };
+
+    matchedIdx = findMatch(true, true);
+    if (matchedIdx === -1) matchedIdx = findMatch(false, true);
+    if (matchedIdx === -1) matchedIdx = findMatch(true, false);
+
+    if (matchedIdx === -1) {
+      if (typeof window.showToast === "function") {
+        window.showToast(t("找不到對應的可請假課程紀錄", "Could not find a matching course for this slot"), "warning");
+      }
+      return;
+    }
+
+    if (typeof window.switchStudentSearchTab === "function") {
+      window.switchStudentSearchTab("leaves");
+    }
+
+    window.setTimeout(function () {
+      enhanceLeaveTabUX();
+      var courseSelect = document.getElementById("modalLeaveCourse");
+      var container = document.getElementById("modalLeaveSlotsContainer");
+      if (!courseSelect || !container) return;
+
+      courseSelect.value = String(matchedIdx);
+      if (courseSelect.value !== String(matchedIdx)) {
+        if (typeof window.showToast === "function") {
+          window.showToast(t("此時段目前已無可申請請假之課程選項", "This course has no leave-eligible slots available"), "warning");
+        }
+        return;
+      }
+
+      if (typeof window.updateModalLeaveSlots === "function") {
+        window.updateModalLeaveSlots();
+      } else {
+        courseSelect.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+
+      var chks = Array.prototype.slice.call(container.querySelectorAll(".modal-leave-slot-chk"));
+      var targetChk = null;
+      for (var j = 0; j < chks.length; j++) {
+        if (normalizeSlotKey(chks[j].value) === normTargetSlot) {
+          targetChk = chks[j];
+          break;
+        }
+      }
+
+      if (!targetChk) {
+        updateLeaveSummaryUI();
+        if (typeof window.showToast === "function") {
+          window.showToast(
+            t("此時段可能已送出請假或不在可請假期間內", "This slot already has a leave request or is outside the leave window"),
+            "warning"
+          );
+        }
+        return;
+      }
+
+      chks.forEach(function (chk) {
+        chk.checked = (chk === targetChk);
+      });
+      var parsedIdx = parseInt(targetChk.dataset.slotIdx, 10);
+      if (!isNaN(parsedIdx)) {
+        window.lastModalLeaveSlotIndex = parsedIdx;
+      }
+
+      if (typeof window.updateModalLeaveSelectionUI === "function") {
+        window.updateModalLeaveSelectionUI();
+      }
+      enhanceLeaveTabUX();
+      updateLeaveSummaryUI();
+
+      var rowLabel = targetChk.closest("label");
+      if (rowLabel) {
+        rowLabel.scrollIntoView({ behavior: "smooth", block: "center" });
+        rowLabel.classList.add("ux-highlight-pulse");
+        window.setTimeout(function () { rowLabel.classList.remove("ux-highlight-pulse"); }, 1800);
+      }
+
+      var reasonInput = document.getElementById("modalLeaveReason");
+      if (reasonInput && typeof reasonInput.focus === "function") {
+        window.setTimeout(function () {
+          try {
+            reasonInput.focus({ preventScroll: true });
+          } catch (e) {
+            reasonInput.focus();
+          }
+        }, 250);
+      }
+
+      var displaySlot = (typeof window.translateHeader === "function")
+        ? window.translateHeader(fullSlot, getLang())
+        : fullSlot;
+      if (typeof window.showToast === "function") {
+        window.showToast(
+          t("已帶入請假時段：" + displaySlot, "Selected leave slot: " + displaySlot),
+          "success"
+        );
+      }
+    }, 30);
+  }
+
+  function enhanceSearchedTableLeaveButtons() {
+    var table = document.getElementById("searchedTimetableGrid");
+    if (!table) return;
+    var res = window.lastSearchResponse;
+    var season = window.activeStudentScheduleSeason || "current";
+    var scheduleList = (res && Array.isArray(res.schedule))
+      ? res.schedule.filter(function (item) { return (item.season || "current") === season; })
+      : [];
+    var headers = getScheduleHeadersForSeason(season);
+
+    var rows = table.querySelectorAll("tbody tr");
+    rows.forEach(function (tr) {
+      var cells = tr.children;
+      if (!cells || cells.length < 2) return;
+      var timeSlot = String(cells[0].innerText || "").trim();
+      if (!timeSlot) return;
+
+      for (var c = 1; c < cells.length; c++) {
+        var td = cells[c];
+        var existingBtn = td.querySelector(".ux-cell-leave-btn");
+        if (existingBtn) {
+          setTextIfChanged(existingBtn, t("請假", "Leave"));
+          continue;
+        }
+        if (td.querySelector(".ux-cell-leave-status")) {
+          var existingStatus = td.querySelector(".ux-cell-leave-status");
+          setTextIfChanged(existingStatus, t("請假審核中", "Pending"));
+          continue;
+        }
+
+        var rawHeader = String(headers[c - 1] || "").trim();
+        if (!rawHeader) continue;
+        var normHeader = rawHeader.replace("週", "星期").trim();
+        var matched = scheduleList.find(function (item) {
+          return String(item.day || "").replace("週", "星期").trim() === normHeader &&
+            String(item.time || "").trim() === timeSlot;
+        });
+
+        if (!matched || matched.isLeave) continue;
+
+        var fullSlot = normHeader + " " + timeSlot;
+        var existingLeave = getActiveLeaveMatchForSlot(fullSlot, matched.course, season);
+
+        var wrap = document.createElement("div");
+        wrap.className = "ux-cell-leave-wrap";
+
+        if (existingLeave) {
+          var statusEl = document.createElement("span");
+          statusEl.className = "ux-cell-leave-status";
+          statusEl.innerText = t("請假審核中", "Pending");
+          wrap.appendChild(statusEl);
+          td.appendChild(wrap);
+          continue;
+        }
+
+        var canRequestLeave = true;
+        if (typeof window.isSlotWithinSemesterRange === "function") {
+          try {
+            canRequestLeave = !!window.isSlotWithinSemesterRange(fullSlot, season);
+          } catch (e) {
+            canRequestLeave = true;
+          }
+        }
+        if (!canRequestLeave) continue;
+
+        (function (slotInfo) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ux-cell-leave-btn";
+          btn.innerText = t("請假", "Leave");
+          btn.title = t("點此申請此時段請假", "Click to request leave for this slot");
+          btn.addEventListener("click", function (evt) {
+            evt.preventDefault();
+            evt.stopPropagation();
+            jumpToLeaveForSlot(slotInfo);
+          });
+          wrap.appendChild(btn);
+          td.appendChild(wrap);
+        })({
+          day: normHeader,
+          time: timeSlot,
+          course: matched.course,
+          season: season,
+          fullSlot: fullSlot
+        });
+      }
+    });
+  }
+
+  function enhanceLeaveTabUX() {
+    var reasonInput = document.getElementById("modalLeaveReason");
+    var submitBtn = document.getElementById("btnSubmitModalLeave");
+    if (!reasonInput) return;
+
+    if (!document.getElementById("uxLeavePresetsWrap")) {
+      var wrap = document.createElement("div");
+      wrap.id = "uxLeavePresetsWrap";
+      wrap.className = "ux-leave-presets-wrap";
+      LEAVE_PRESETS.forEach(function (item) {
+        var chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "ux-leave-preset-chip";
+        chip.dataset.presetKey = item.key;
+        chip.dataset.zh = item.zh;
+        chip.dataset.en = item.en;
+        chip.innerText = getLang() === "zh" ? item.zh : item.en;
+        chip.addEventListener("click", function () {
+          var text = getLang() === "zh" ? item.zh : item.en;
+          reasonInput.value = text;
+          reasonInput.dispatchEvent(new Event("input", { bubbles: true }));
+          reasonInput.focus();
+          wrap.querySelectorAll(".ux-leave-preset-chip").forEach(function (c) {
+            c.classList.toggle("active", c === chip);
+          });
+        });
+        wrap.appendChild(chip);
+      });
+      reasonInput.parentNode.insertBefore(wrap, reasonInput);
+    } else {
+      document.querySelectorAll("#uxLeavePresetsWrap .ux-leave-preset-chip").forEach(function (chip) {
+        setTextIfChanged(chip, getLang() === "zh" ? chip.dataset.zh : chip.dataset.en);
+      });
+    }
+
+    if (submitBtn && !document.getElementById("uxLeaveSummaryBar")) {
+      var sumBar = document.createElement("div");
+      sumBar.id = "uxLeaveSummaryBar";
+      sumBar.className = "ux-leave-summary-bar";
+      submitBtn.parentNode.parentNode.insertBefore(sumBar, submitBtn.parentNode);
+    }
+
+    updateLeaveSummaryUI();
+  }
+
+  function updateLeaveSummaryUI() {
+    var container = document.getElementById("modalLeaveSlotsContainer");
+    var sumBar = document.getElementById("uxLeaveSummaryBar");
+    var submitBtn = document.getElementById("btnSubmitModalLeave");
+    if (!container) return;
+
+    var chks = Array.prototype.slice.call(container.querySelectorAll(".modal-leave-slot-chk"));
+    var checked = chks.filter(function (c) { return c.checked; });
+    var count = checked.length;
+
+    if (submitBtn) {
+      submitBtn.disabled = count === 0;
+    }
+    if (sumBar) {
+      var nextCls = count > 0 ? "ux-leave-summary-bar ready" : "ux-leave-summary-bar";
+      if (sumBar.className !== nextCls) sumBar.className = nextCls;
+      setTextIfChanged(
+        sumBar,
+        count > 0
+          ? t(
+              "已勾選 " + count + " 堂準備送出請假申請（可於下方補充事由後送出）",
+              count + " slot(s) selected for leave request (add a reason below and submit)"
+            )
+          : t(
+              "請先勾選上方欲請假的課程時段",
+              "Please select at least one slot above to submit a leave request"
+            )
+      );
+    }
+  }
+
+  // ---------------------------------------------------
+  // 5. Bilingual Language Sync
+  // ---------------------------------------------------
+  function refreshAllTexts() {
+    setTextIfChanged(
+      document.getElementById("uxRememberLabelText"),
+      t("記住此學生 ID（下次自動預填）", "Remember Student ID on this device")
+    );
+    setTextIfChanged(
+      document.getElementById("uxClearRememberBtn"),
+      t("清除記憶", "Clear saved")
+    );
+    setTextIfChanged(
+      document.getElementById("uxQuickQueryBtn"),
+      t("🔍 直接查課表 / 請假", "🔍 Schedule / Leave")
+    );
+    updateActiveCourseBadge();
+    updateCollapseSummaryPills();
+    updateDesktopStickyBar();
+    refreshScheduleShortcutText();
+    enhanceSearchedTableLeaveButtons();
+    enhanceLeaveTabUX();
+  }
+
+  function hookOriginalFunctions() {
+    if (typeof window.applyLanguageToStaticUI === "function" && !window.applyLanguageToStaticUI.__uxWrapped) {
+      var origApplyLang = window.applyLanguageToStaticUI;
+      var wrappedLang = function () {
+        var ret = origApplyLang.apply(this, arguments);
+        refreshAllTexts();
+        return ret;
+      };
+      wrappedLang.__uxWrapped = true;
+      window.applyLanguageToStaticUI = wrappedLang;
+    }
+
+    if (typeof window.updateSelectedSlotsCountBadge === "function" && !window.updateSelectedSlotsCountBadge.__uxWrapped) {
+      var origUpdateBadge = window.updateSelectedSlotsCountBadge;
+      var wrappedBadge = function () {
+        var ret = origUpdateBadge.apply(this, arguments);
+        updateCollapseSummaryPills();
+        updateDesktopStickyBar();
+        return ret;
+      };
+      wrappedBadge.__uxWrapped = true;
+      window.updateSelectedSlotsCountBadge = wrappedBadge;
+    }
+
+    if (typeof window.updateModalLeaveSelectionUI === "function" && !window.updateModalLeaveSelectionUI.__uxWrapped) {
+      var origLeaveUI = window.updateModalLeaveSelectionUI;
+      var wrappedLeaveUI = function () {
+        var ret = origLeaveUI.apply(this, arguments);
+        enhanceLeaveTabUX();
+        updateLeaveSummaryUI();
+        return ret;
+      };
+      wrappedLeaveUI.__uxWrapped = true;
+      window.updateModalLeaveSelectionUI = wrappedLeaveUI;
+    }
+
+    if (typeof window.refreshStudentSchedulePaneDom === "function" && !window.refreshStudentSchedulePaneDom.__uxWrapped) {
+      var origRefreshSched = window.refreshStudentSchedulePaneDom;
+      var wrappedRefreshSched = function () {
+        var ret = origRefreshSched.apply(this, arguments);
+        window.setTimeout(function () {
+          enhanceScheduleTabLeaveShortcut();
+          enhanceSearchedTableLeaveButtons();
+        }, 20);
+        return ret;
+      };
+      wrappedRefreshSched.__uxWrapped = true;
+      window.refreshStudentSchedulePaneDom = wrappedRefreshSched;
+    }
+
+    if (typeof window.switchStudentScheduleSeason === "function" && !window.switchStudentScheduleSeason.__uxWrapped) {
+      var origSwitchSeason = window.switchStudentScheduleSeason;
+      var wrappedSwitchSeason = function () {
+        var ret = origSwitchSeason.apply(this, arguments);
+        window.setTimeout(function () {
+          enhanceScheduleTabLeaveShortcut();
+          enhanceSearchedTableLeaveButtons();
+        }, 30);
+        return ret;
+      };
+      wrappedSwitchSeason.__uxWrapped = true;
+      window.switchStudentScheduleSeason = wrappedSwitchSeason;
+    }
+
+    if (typeof window.applyPrecomputedAiHabitSelection === "function" && !window.applyPrecomputedAiHabitSelection.__uxWrapped) {
+      var origApplyHabit = window.applyPrecomputedAiHabitSelection;
+      var wrappedApplyHabit = function () {
+        var ret = origApplyHabit.apply(this, arguments);
+        updateActiveCourseBadge();
+        updateCollapseSummaryPills();
+        updateDesktopStickyBar();
+        return ret;
+      };
+      wrappedApplyHabit.__uxWrapped = true;
+      window.applyPrecomputedAiHabitSelection = wrappedApplyHabit;
+    }
+
+    if (typeof window.switchStudentSearchTab === "function" && !window.switchStudentSearchTab.__uxWrapped) {
+      var origSwitchTab = window.switchStudentSearchTab;
+      var wrappedSwitch = function (tabKey) {
+        var ret = origSwitchTab.apply(this, arguments);
+        window.setTimeout(function () {
+          if (tabKey === "schedule") {
+            enhanceScheduleTabLeaveShortcut();
+            enhanceSearchedTableLeaveButtons();
+          }
+          if (tabKey === "leaves") enhanceLeaveTabUX();
+        }, 40);
+        return ret;
+      };
+      wrappedSwitch.__uxWrapped = true;
+      window.switchStudentSearchTab = wrappedSwitch;
+    }
+  }
+
+  function safeRun(fn, label) {
+    try {
+      fn();
+    } catch (e) {
+      if (typeof console !== "undefined" && console.warn) {
+        console.warn("[ux-enhancements] " + label + " error:", e);
+      }
+    }
+  }
+
+  // Only watch direct children replacement of #searchedScheduleGridWrapper (NEVER subtree)
+  function observeScheduleGridWrapper() {
+    var wrapper = document.getElementById("searchedScheduleGridWrapper");
+    if (!wrapper || wrapper.dataset.uxObserved) return;
+    wrapper.dataset.uxObserved = "1";
+    var scheduled = false;
+    var gridObs = new MutationObserver(function () {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(function () {
+        scheduled = false;
+        gridObs.disconnect();
+        try {
+          safeRun(enhanceSearchedTableLeaveButtons, "enhanceSearchedTableLeaveButtons(grid)");
+        } finally {
+          gridObs.observe(wrapper, { childList: true });
+        }
+      });
+    });
+    gridObs.observe(wrapper, { childList: true });
+  }
+
+  // Only watch direct children replacement of #searchResultsArea (NEVER subtree)
+  // and always disconnect while mutating to make infinite loops impossible.
+  function observeSearchModalResults() {
+    var resultsArea = document.getElementById("searchResultsArea");
+    if (!resultsArea || resultsArea.dataset.uxObserved) return;
+    resultsArea.dataset.uxObserved = "1";
+    var scheduled = false;
+    var obs = new MutationObserver(function () {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(function () {
+        scheduled = false;
+        obs.disconnect();
+        try {
+          safeRun(hookOriginalFunctions, "hookOriginalFunctions");
+          safeRun(enhanceScheduleTabLeaveShortcut, "enhanceScheduleTabLeaveShortcut");
+          safeRun(enhanceSearchedTableLeaveButtons, "enhanceSearchedTableLeaveButtons");
+          safeRun(enhanceLeaveTabUX, "enhanceLeaveTabUX");
+          safeRun(observeScheduleGridWrapper, "observeScheduleGridWrapper");
+        } finally {
+          obs.observe(resultsArea, { childList: true });
+        }
+      });
+    });
+    obs.observe(resultsArea, { childList: true });
+  }
+
+  window.uxRefreshCoursePills = function () {
+    updateActiveCourseBadge();
+    updateCollapseSummaryPills();
+    updateDesktopStickyBar();
+  };
+
+  function init() {
+    injectStyles();
+    setupStep1Enhancements();
+    setupCollapsibleStep2();
+    setupCollapsibleStep3();
+    setStepCollapsed(2, true);
+    setStepCollapsed(3, true);
+    setupCourseGuidedFlow();
+    ensureDesktopStickyBar();
+    hookOriginalFunctions();
+    observeSearchModalResults();
+    refreshAllTexts();
+    window.addEventListener("resize", updateDesktopStickyBar);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+<script id="zhuyinPracticeInline">
+/**
+ * Vertical Traditional Chinese Zhuyin Reading & Speaking Practice
+ * - 12 columns x 9 rows right-to-left sage-green practice grid
+ * - AI story + Taiwan MOE Zhuyin generation (via /api/practice/story or GAS Code.gs)
+ * - Programmatic cell placement, Taiwan Traditional Chinese normalization (着 -> 著)
+ * - 100% Free built-in browser Web Speech APIs (SpeechSynthesis + SpeechRecognition zh-TW)
+ * - High-resolution PNG sheet download (no broken browser print)
+ */
+(function () {
+  "use strict";
+
+  var GRID_COLS = 12;
+  var GRID_ROWS = 9;
+  var CELLS_PER_PAGE = GRID_COLS * GRID_ROWS;
+
+  var PUNCT_SET = {
+    "，": 1, "。": 1, "、": 1, "？": 1, "！": 1, "；": 1, "：": 1,
+    "「": 1, "」": 1, "『": 1, "』": 1, "（": 1, "）": 1, "—": 1,
+    "…": 1, "·": 1, "《": 1, "》": 1, "〈": 1, "〉": 1, "～": 1,
+    ",": 1, ".": 1, "?": 1, "!": 1, ";": 1, ":": 1, "(": 1, ")": 1
+  };
+  var ASCII_PUNCT_MAP = { ",": "，", ".": "。", "?": "？", "!": "！", ";": "；", ":": "：", "(": "（", ")": "）" };
+  var TW_CHAR_MAP = {"着":"著","为":"為","发":"發","门":"門","们":"們","这":"這","个":"個","么":"麼","来":"來","说":"說","对":"對","开":"開","关":"關","进":"進","还":"還","风":"風","飞":"飛","鸟":"鳥","鱼":"魚","马":"馬","车":"車","书":"書","学":"學","长":"長","见":"見","点":"點","电":"電","东":"東","红":"紅","绿":"綠","蓝":"藍","叶":"葉","树":"樹","园":"園","儿":"兒","头":"頭","边":"邊","欢":"歡","乐":"樂","声":"聲","响":"響","轻":"輕","热":"熱","觉":"覺","众":"眾","复":"復","历":"歷","愿":"願","画":"畫","变":"變","没":"沒","会":"會","样":"樣","经":"經","过":"過","让":"讓","认":"認","语":"語","话":"話","读":"讀","听":"聽","写":"寫","爱":"愛","亲":"親","师":"師","宝":"寶","贝":"貝","猫":"貓","鸡":"雞","鸭":"鴨","猪":"豬","虾":"蝦","龟":"龜","蚂":"螞","蚁":"蟻","桥":"橋","灯":"燈","墙":"牆","阳":"陽","阴":"陰","雾":"霧","闪":"閃","圆":"圓","国":"國","图":"圖","场":"場","块":"塊","坏":"壞","净":"淨","凉":"涼","准":"準","动":"動","劳":"勞","区":"區","医":"醫","双":"雙","丛":"叢","时":"時","间":"間","实":"實","现":"現","网":"網","线":"線","给":"給","统":"統","结":"結","约":"約","纸":"紙","练":"練","习":"習","笔":"筆","记":"記","岁":"歲","岛":"島","带":"帶","帮":"幫","广":"廣","庄":"莊","庆":"慶","应":"應","废":"廢","张":"張","弹":"彈","归":"歸","当":"當","录":"錄","总":"總","惊":"驚","态":"態","怀":"懷","怜":"憐","恋":"戀","耻":"恥","悦":"悅","悬":"懸","恼":"惱","恶":"惡","愤":"憤","懒":"懶","战":"戰","戏":"戲","户":"戶","扑":"撲","执":"執","扩":"擴","扫":"掃","扬":"揚","扰":"擾","抚":"撫","抛":"拋","抢":"搶","护":"護","报":"報","担":"擔","拟":"擬","拥":"擁","拨":"撥","择":"擇","挡":"擋","挣":"掙","挤":"擠","挥":"揮","损":"損","换":"換","据":"據","摆":"擺","摇":"搖","撑":"撐","攒":"攢","敌":"敵","数":"數","断":"斷","无":"無","旧":"舊","显":"顯","晓":"曉","晕":"暈","暂":"暫","术":"術","机":"機","杀":"殺","杂":"雜","权":"權","条":"條","杨":"楊","极":"極","构":"構","枪":"槍","标":"標","栋":"棟","栏":"欄","栖":"棲","梦":"夢","检":"檢","楼":"樓","横":"橫","樱":"櫻","欧":"歐","气":"氣","汇":"匯","汉":"漢","汤":"湯","泽":"澤","洁":"潔","浅":"淺","测":"測","济":"濟","浑":"渾","浓":"濃","润":"潤","涨":"漲","温":"溫","湿":"溼","滚":"滾","满":"滿","滤":"濾","滥":"濫","滨":"濱","滩":"灘","灭":"滅","灵":"靈","灾":"災","灿":"燦","炉":"爐","炼":"煉","烂":"爛","烧":"燒","爷":"爺","牵":"牽","独":"獨","狭":"狹","猎":"獵","献":"獻","环":"環","疗":"療","疯":"瘋","盖":"蓋","盘":"盤","盗":"盜","监":"監","矿":"礦","码":"碼","确":"確","礼":"禮","离":"離","种":"種","积":"積","称":"稱","稳":"穩","穷":"窮","窝":"窩","竖":"豎","竞":"競","笼":"籠","简":"簡","篮":"籃","紧":"緊","纠":"糾","纤":"纖","级":"級","纪":"紀","纬":"緯","纯":"純","纱":"紗","纲":"綱","纳":"納","纵":"縱","纷":"紛","纹":"紋","纺":"紡","纽":"紐","组":"組","细":"細","织":"織","终":"終","绑":"綁","绕":"繞","绘":"繪","络":"絡","绝":"絕","绞":"絞","绪":"緒","续":"續","维":"維","绵":"綿","综":"綜","绽":"綻","缀":"綴","缆":"纜","缘":"緣","编":"編","缓":"緩","缝":"縫","缠":"纏","缩":"縮","缴":"繳","罗":"羅","罚":"罰","罢":"罷","耸":"聳","联":"聯","聪":"聰","职":"職","肃":"肅","胆":"膽","胜":"勝","脏":"髒","脑":"腦","脚":"腳","脱":"脫","脸":"臉","肠":"腸","腾":"騰","舰":"艦","艰":"艱","艳":"豔","艺":"藝","节":"節","苍":"蒼","苏":"蘇","苹":"蘋","荣":"榮","药":"藥","获":"獲","营":"營","萧":"蕭","葱":"蔥","虽":"雖","蚕":"蠶","补":"補","衬":"襯","裤":"褲","览":"覽","触":"觸","订":"訂","计":"計","讨":"討","训":"訓","议":"議","讯":"訊","讲":"講","讳":"諱","讶":"訝","许":"許","论":"論","讽":"諷","设":"設","访":"訪","证":"證","评":"評","识":"識","诉":"訴","词":"詞","译":"譯","试":"試","诗":"詩","诚":"誠","诞":"誕","询":"詢","该":"該","详":"詳","误":"誤","诱":"誘","请":"請","诸":"諸","课":"課","谁":"誰","调":"調","谅":"諒","谈":"談","谊":"誼","谋":"謀","谓":"謂","谜":"謎","谢":"謝","谣":"謠","谦":"謙","谨":"謹","谱":"譜","丰":"豐","负":"負","财":"財","责":"責","贤":"賢","败":"敗","账":"賬","货":"貨","质":"質","贩":"販","贪":"貪","贫":"貧","购":"購","贯":"貫","贴":"貼","贵":"貴","费":"費","贺":"賀","贼":"賊","资":"資","赋":"賦","赌":"賭","赏":"賞","赐":"賜","赔":"賠","赖":"賴","赚":"賺","赛":"賽","赞":"贊","赠":"贈","赢":"贏","赶":"趕","趋":"趨","躯":"軀","轨":"軌","转":"轉","轮":"輪","软":"軟","载":"載","轿":"轎","较":"較","辅":"輔","辆":"輛","辈":"輩","辉":"輝","辑":"輯","输":"輸","辞":"辭","辟":"闢","辩":"辯","达":"達","迁":"遷","迈":"邁","运":"運","远":"遠","违":"違","连":"連","迟":"遲","选":"選","逊":"遜","遗":"遺","遥":"遙","邓":"鄧","邮":"郵","邻":"鄰","郑":"鄭","钢":"鋼","钥":"鑰","钦":"欽","钱":"錢","铁":"鐵","铃":"鈴","铅":"鉛","铜":"銅","银":"銀","铺":"鋪","链":"鏈","销":"銷","锁":"鎖","锅":"鍋","锋":"鋒","锐":"銳","错":"錯","锡":"錫","键":"鍵","锦":"錦","镜":"鏡","镇":"鎮","闭":"閉","问":"問","闯":"闖","闲":"閒","闷":"悶","闹":"鬧","闻":"聞","阀":"閥","阁":"閣","阅":"閱","阐":"闡","阔":"闊","队":"隊","阵":"陣","阶":"階","际":"際","陆":"陸","陈":"陳","险":"險","随":"隨","隐":"隱","难":"難","雏":"雛","霉":"黴","静":"靜","页":"頁","顶":"頂","项":"項","顺":"順","须":"須","顽":"頑","顾":"顧","顿":"頓","颁":"頒","颂":"頌","预":"預","领":"領","颇":"頗","频":"頻","颗":"顆","题":"題","颜":"顏","额":"額","飘":"飄","饭":"飯","饮":"飲","饰":"飾","饱":"飽","饼":"餅","饿":"餓","馆":"館","驰":"馳","驱":"驅","驳":"駁","驴":"驢","驶":"駛","驻":"駐","驾":"駕","驼":"駝","骂":"罵","骄":"驕","验":"驗","骑":"騎","骗":"騙","鲜":"鮮","鸣":"鳴","鸽":"鴿","鹅":"鵝","鹰":"鷹","麦":"麥","黄":"黃","齐":"齊","齿":"齒","龄":"齡","龙":"龍"};
+  function normTwString(str) { return Array.from(String(str || "")).map(function (c) { return TW_CHAR_MAP[c] || c; }).join(""); }
+
+  var QUICK_TOPICS = ["清晨花園", "小貓去海邊", "勇敢的小火車", "星空露營"];
+
+  var DEFAULT_STORY = {
+    title: "清晨花園",
+    level: "medium",
+    topic: "清晨花園",
+    tokens: [
+      { char: "清", zhuyin: "ㄑㄧㄥ" }, { char: "晨", zhuyin: "ㄔㄣˊ" }, { char: "，", zhuyin: "" },
+      { char: "微", zhuyin: "ㄨㄟˊ" }, { char: "風", zhuyin: "ㄈㄥ" }, { char: "吹", zhuyin: "ㄔㄨㄟ" },
+      { char: "過", zhuyin: "ㄍㄨㄛˋ" }, { char: "花", zhuyin: "ㄏㄨㄚ" }, { char: "園", zhuyin: "ㄩㄢˊ" },
+      { char: "。", zhuyin: "" }, { char: "小", zhuyin: "ㄒㄧㄠˇ" }, { char: "鳥", zhuyin: "ㄋㄧㄠˇ" },
+      { char: "站", zhuyin: "ㄓㄢˋ" }, { char: "在", zhuyin: "ㄗㄞˋ" }, { char: "樹", zhuyin: "ㄕㄨˋ" },
+      { char: "枝", zhuyin: "ㄓ" }, { char: "上", zhuyin: "ㄕㄤˋ" }, { char: "唱", zhuyin: "ㄔㄤˋ" },
+      { char: "歌", zhuyin: "ㄍㄜ" }, { char: "，", zhuyin: "" }, { char: "露", zhuyin: "ㄌㄨˋ" },
+      { char: "珠", zhuyin: "ㄓㄨ" }, { char: "在", zhuyin: "ㄗㄞˋ" }, { char: "綠", zhuyin: "ㄌㄩˋ" },
+      { char: "葉", zhuyin: "ㄧㄝˋ" }, { char: "上", zhuyin: "ㄕㄤˋ" }, { char: "閃", zhuyin: "ㄕㄢˇ" },
+      { char: "閃", zhuyin: "ㄕㄢˇ" }, { char: "發", zhuyin: "ㄈㄚ" }, { char: "亮", zhuyin: "ㄌㄧㄤˋ" },
+      { char: "。", zhuyin: "" }, { char: "我", zhuyin: "ㄨㄛˇ" }, { char: "和", zhuyin: "ㄏㄜˊ" },
+      { char: "妹", zhuyin: "ㄇㄟˋ" }, { char: "妹", zhuyin: "˙ㄇㄟ" }, { char: "提", zhuyin: "ㄊㄧˊ" },
+      { char: "著", zhuyin: "˙ㄓㄜ" }, { char: "小", zhuyin: "ㄒㄧㄠˇ" }, { char: "水", zhuyin: "ㄕㄨㄟˇ" },
+      { char: "壺", zhuyin: "ㄏㄨˊ" }, { char: "，", zhuyin: "" }, { char: "慢", zhuyin: "ㄇㄢˋ" },
+      { char: "慢", zhuyin: "ㄇㄢˋ" }, { char: "走", zhuyin: "ㄗㄡˇ" }, { char: "到", zhuyin: "ㄉㄠˋ" },
+      { char: "花", zhuyin: "ㄏㄨㄚ" }, { char: "園", zhuyin: "ㄩㄢˊ" }, { char: "旁", zhuyin: "ㄆㄤˊ" },
+      { char: "邊", zhuyin: "ㄅㄧㄢ" }, { char: "。", zhuyin: "" }, { char: "我", zhuyin: "ㄨㄛˇ" },
+      { char: "們", zhuyin: "˙ㄇㄣ" }, { char: "一", zhuyin: "ㄧˋ" }, { char: "起", zhuyin: "ㄑㄧˇ" },
+      { char: "替", zhuyin: "ㄊㄧˋ" }, { char: "花", zhuyin: "ㄏㄨㄚ" }, { char: "兒", zhuyin: "ㄦˊ" },
+      { char: "澆", zhuyin: "ㄐㄧㄠ" }, { char: "水", zhuyin: "ㄕㄨㄟˇ" }, { char: "，", zhuyin: "" },
+      { char: "看", zhuyin: "ㄎㄢˋ" }, { char: "見", zhuyin: "ㄐㄧㄢˋ" }, { char: "花", zhuyin: "ㄏㄨㄚ" },
+      { char: "朵", zhuyin: "ㄉㄨㄛˇ" }, { char: "抬", zhuyin: "ㄊㄞˊ" }, { char: "起", zhuyin: "ㄑㄧˇ" },
+      { char: "頭", zhuyin: "ㄊㄡˊ" }, { char: "來", zhuyin: "ㄌㄞˊ" }, { char: "，", zhuyin: "" },
+      { char: "心", zhuyin: "ㄒㄧㄣ" }, { char: "裡", zhuyin: "ㄌㄧˇ" }, { char: "也", zhuyin: "ㄧㄝˇ" },
+      { char: "開", zhuyin: "ㄎㄞ" }, { char: "出", zhuyin: "ㄔㄨ" }, { char: "一", zhuyin: "ㄧˋ" },
+      { char: "朵", zhuyin: "ㄉㄨㄛˇ" }, { char: "花", zhuyin: "ㄏㄨㄚ" }, { char: "。", zhuyin: "" }
+    ]
+  };
+
+  var state = {
+    title: DEFAULT_STORY.title,
+    level: DEFAULT_STORY.level,
+    topic: DEFAULT_STORY.topic,
+    layout: null,
+    page: 0,
+    activeIndex: -1,
+    speakingIndex: -1,
+    statuses: {}, // cell index -> "correct" | "missed"
+    generating: false,
+    ttsLoading: false,
+    ttsPlaying: false,
+    recording: false,
+    transcribing: false,
+    recSeconds: 0,
+    recTimer: null,
+    mediaRecorder: null,
+    mediaStream: null,
+    audioChunks: [],
+    speechRec: null,
+    audioEl: null,
+    audioCache: {},
+    lastComparison: null,
+    errorMsg: "",
+    infoMsg: ""
+  };
+
+  function isRealGasHost() {
+    var h = String((window.location && window.location.hostname) || "");
+    if (/googleusercontent\.com|script\.google\.com/i.test(h)) return true;
+    return !!(typeof google !== "undefined" && google.script && google.script.run && !window.__IS_GAS_MOCK__);
+  }
+
+  function callGasPractice(fnName, args) {
+    return new Promise(function (resolve, reject) {
+      if (typeof google === "undefined" || !google.script || !google.script.run) {
+        reject(new Error("找不到 Google Apps Script 連線介面"));
+        return;
+      }
+      var runner = google.script.run
+        .withSuccessHandler(function (res) { resolve(res); })
+        .withFailureHandler(function (err) {
+          reject(new Error((err && err.message) ? err.message : String(err || "GAS 呼叫失敗")));
+        });
+      if (typeof runner[fnName] !== "function") {
+        reject(new Error("後端 Code.gs 尚未更新（缺少 " + fnName + "），請先複製並貼上新版 Code.gs。"));
+        return;
+      }
+      runner[fnName].apply(runner, args || []);
+    });
+  }
+
+  function getLang() {
+    return (typeof window.currentLang === "string" && window.currentLang === "zh") ? "zh" : "en";
+  }
+
+  function normZhuyin(raw) {
+    if (!raw) return "";
+    return String(raw).trim()
+      .replace(/\s+/g, "")
+      .replace(/\u4E00/g, "\u3127")
+      .replace(/[•‧・●·．.]/g, "˙")
+      .replace(/['′＇´]/g, "ˊ")
+      .replace(/[`｀]/g, "ˋ");
+  }
+
+  function parseZhuyin(raw) {
+    var norm = normZhuyin(raw);
+    if (!norm) return { raw: "", symbols: [], tone: "", isLightTone: false };
+    var tone = "";
+    var symbols = [];
+    var chars = Array.from(norm);
+    for (var i = 0; i < chars.length; i++) {
+      var ch = chars[i];
+      if (ch === "˙" || ch === "ˊ" || ch === "ˇ" || ch === "ˋ") {
+        tone = ch;
+      } else if (/[\u3105-\u312F\u31A0-\u31BF]/.test(ch)) {
+        symbols.push(ch);
+      }
+    }
+    var isLightTone = tone === "˙";
+    return {
+      raw: isLightTone ? ("˙" + symbols.join("")) : (symbols.join("") + tone),
+      symbols: symbols,
+      tone: tone,
+      isLightTone: isLightTone
+    };
+  }
+
+  function normChar(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    var ch = Array.from(s)[0];
+    return ASCII_PUNCT_MAP[ch] || TW_CHAR_MAP[ch] || ch;
+  }
+
+  function buildLayoutLocal(tokens) {
+    var cells = [];
+    var plainText = "";
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      if (!tok) continue;
+      var ch = normChar(tok.char);
+      if (!ch) continue;
+      var isPunct = !!PUNCT_SET[ch];
+      var parsed = isPunct ? { raw: "", symbols: [], tone: "", isLightTone: false } : parseZhuyin(tok.zhuyin);
+      var idx = cells.length;
+      var page = Math.floor(idx / CELLS_PER_PAGE);
+      var inPage = idx % CELLS_PER_PAGE;
+      cells.push({
+        index: idx,
+        page: page,
+        colFromRight: Math.floor(inPage / GRID_ROWS),
+        row: inPage % GRID_ROWS,
+        char: ch,
+        zhuyinRaw: parsed.raw,
+        symbols: parsed.symbols,
+        tone: parsed.tone,
+        isLightTone: parsed.isLightTone,
+        isPunctuation: isPunct
+      });
+      plainText += ch;
+    }
+    var pageCount = Math.max(1, Math.ceil(cells.length / CELLS_PER_PAGE));
+    var pages = [];
+    for (var p = 0; p < pageCount; p++) pages.push([]);
+    for (var c = 0; c < cells.length; c++) pages[cells[c].page].push(cells[c]);
+    return {
+      cols: GRID_COLS,
+      rows: GRID_ROWS,
+      cellsPerPage: CELLS_PER_PAGE,
+      pageCount: pageCount,
+      plainText: plainText,
+      cells: cells,
+      pages: pages
+    };
+  }
+
+  function extractSpeakable(text) {
+    return Array.from(String(text || "")).map(normChar).filter(function (ch) {
+      return ch && !PUNCT_SET[ch] && !/[\s\u3000]/.test(ch);
+    });
+  }
+
+  function compareSpokenLocal(targetText, spokenText) {
+    var targetAll = Array.from(String(targetText || "")).filter(function (ch) { return ch && !/[\s\u3000]/.test(ch); });
+    var tArr = extractSpeakable(targetText);
+    var sArr = extractSpeakable(spokenText);
+    var m = tArr.length, n = sArr.length;
+    var dp = [];
+    for (var r = 0; r <= m; r++) {
+      dp.push(new Array(n + 1).fill(0));
+    }
+    for (var i = m - 1; i >= 0; i--) {
+      for (var j = n - 1; j >= 0; j--) {
+        dp[i][j] = (tArr[i] === sArr[j]) ? (1 + dp[i + 1][j + 1]) : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    var matched = {};
+    var a = 0, b = 0;
+    while (a < m && b < n) {
+      if (tArr[a] === sArr[b]) {
+        matched[a] = true;
+        a++; b++;
+      } else if (dp[a + 1][b] >= dp[a][b + 1]) {
+        a++;
+      } else {
+        b++;
+      }
+    }
+    var cursor = 0;
+    var missedChars = [];
+    var details = targetAll.map(function (raw, idx) {
+      var ch = normChar(raw);
+      if (PUNCT_SET[ch]) return { index: idx, char: ch, isPunctuation: true, status: "punctuation" };
+      var ok = !!matched[cursor];
+      cursor++;
+      if (!ok) missedChars.push(ch);
+      return { index: idx, char: ch, isPunctuation: false, status: ok ? "correct" : "missed" };
+    });
+    var matchedCount = Object.keys(matched).length;
+    return {
+      targetSpeakable: tArr.join(""),
+      spokenNormalized: sArr.join(""),
+      matchedCount: matchedCount,
+      totalCount: m,
+      accuracyPercent: m === 0 ? 0 : Math.round((matchedCount / m) * 100),
+      missedChars: missedChars,
+      details: details
+    };
+  }
+
+  function injectPracticeStyles() {
+    if (document.getElementById("zhuyinPracticeStyles")) return;
+    var style = document.createElement("style");
+    style.id = "zhuyinPracticeStyles";
+    style.textContent = [
+      "#zhuyinPracticeOverlay{position:fixed;inset:0;z-index:10050;background:rgba(36,46,32,0.58);display:none;align-items:center;justify-content:center;padding:14px;overflow:hidden;backdrop-filter:blur(2px);}",
+      "#zhuyinPracticeOverlay.zp-open{display:flex;}",
+      ".zp-dialog{width:100%;max-width:1280px;max-height:94vh;background:#f8faf6;border:1px solid #cad6c1;border-radius:12px;box-shadow:0 24px 64px rgba(24,34,20,0.28);display:flex;flex-direction:column;overflow:hidden;color:#273324;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;}",
+      ".zp-header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;background:#ffffff;border-bottom:1px solid #dce5d6;flex-wrap:wrap;}",
+      ".zp-header-left{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;min-width:0;}",
+      ".zp-title{margin:0;font-size:19px;font-weight:700;color:#2c3d26;font-family:'Noto Serif TC','DFKai-SB','BiauKai',serif;letter-spacing:0.03em;}",
+      ".zp-meta{font-size:12px;color:#5c6f55;font-variant-numeric:tabular-nums;}",
+      ".zp-header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}",
+      ".zp-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px;}",
+      ".zp-banner{padding:9px 12px;border-radius:7px;font-size:13px;line-height:1.45;display:none;}",
+      ".zp-banner.zp-show{display:block;}",
+      ".zp-banner.zp-error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;}",
+      ".zp-banner.zp-info{background:#eef5ea;border:1px solid #c5d7ba;color:#2f4a26;}",
+      ".zp-sheet-wrap{flex:0 0 auto;background:#ffffff;border:1px solid #d5e0cd;border-radius:8px;padding:10px 12px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;}",
+      ".zp-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:12px;color:#5d7056;}",
+      ".zp-grid-frame{width:100%;min-width:864px;border:1.5px solid #7c9a6a;background:#ffffff;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(9,54px);box-sizing:border-box;}",
+      ".zp-cell{display:flex;align-items:stretch;border-right:1px solid #88a477;border-bottom:1px solid #88a477;box-sizing:border-box;background:#ffffff;position:relative;cursor:default;padding:0;margin:0;width:100%;height:100%;text-align:center;font:inherit;outline:none;transition:background-color 140ms ease;}",
+      ".zp-cell.zp-last-col{border-right:none;}",
+      ".zp-cell.zp-last-row{border-bottom:none;}",
+      ".zp-cell.zp-filled{cursor:pointer;}",
+      ".zp-cell.zp-filled:hover{background:#f5f9f1;}",
+      ".zp-cell.zp-filled:focus-visible{box-shadow:inset 0 0 0 2px #527a41;z-index:2;}",
+      ".zp-cell.zp-active{background:#ebf4e4;box-shadow:inset 0 0 0 2px #527a41;z-index:2;}",
+      ".zp-cell.zp-speaking{background:#e4f1db;box-shadow:inset 0 0 0 2px #3b6e28;z-index:3;}",
+      ".zp-cell.zp-correct{background:#edf7ec;box-shadow:inset 0 0 0 1.5px #4d8b46;}",
+      ".zp-cell.zp-missed{background:#fdf3e7;box-shadow:inset 0 0 0 1.5px #c77b28;}",
+      ".zp-char-box{flex:1 1 68%;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}",
+      ".zp-char-box::before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed #c8d7be;pointer-events:none;}",
+      ".zp-char-box::after{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px dashed #c8d7be;pointer-events:none;}",
+      ".zp-char{position:relative;z-index:1;font-family:'DFKai-SB','BiauKai','Kaiti TC','CWTeXKai','Noto Serif TC',serif;font-size:31px;line-height:1;font-weight:400;color:#b4586c;user-select:text;}",
+      ".zp-char.zp-punct{font-size:28px;color:#b4586c;}",
+      ".zp-zhuyin-rail{flex:0 0 32%;border-left:1px solid #88a477;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:transparent;}",
+      ".zp-zhuyin-pair{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;color:#a94f63;font-family:'Noto Sans TC','Microsoft JhengHei',sans-serif;font-size:12px;line-height:1.05;font-weight:500;}",
+      ".zp-zhuyin-pair.zp-has-side-tone{margin-right:7px;}",
+      ".zp-tone-light{font-size:13px;line-height:0.5;margin-bottom:2px;color:#a94f63;}",
+      ".zp-tone-side{position:absolute;left:calc(100% + 1px);font-size:11px;line-height:1;color:#a94f63;transform:translateY(-50%);}",
+      ".zp-cell-status-tag{position:absolute;top:1px;left:2px;font-size:9px;line-height:1;font-weight:700;z-index:2;pointer-events:none;}",
+      ".zp-cell.zp-correct .zp-cell-status-tag{color:#2f6b2a;}",
+      ".zp-cell.zp-missed .zp-cell-status-tag{color:#a85c10;}",
+      ".zp-deck{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}",
+      "@media (max-width:980px){.zp-deck{grid-template-columns:1fr;} .zp-grid-frame{min-width:744px;grid-template-rows:repeat(9,48px);} .zp-char{font-size:26px;} .zp-zhuyin-pair{font-size:11px;}}",
+      ".zp-panel{background:#ffffff;border:1px solid #d5e0cd;border-radius:8px;padding:13px 14px;display:flex;flex-direction:column;gap:9px;}",
+      ".zp-panel-title{margin:0;font-size:13.5px;font-weight:700;color:#2f4428;padding-bottom:6px;border-bottom:1px solid #e7eee2;display:flex;align-items:center;justify-content:space-between;gap:8px;}",
+      ".zp-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}",
+      ".zp-label{font-size:12px;font-weight:600;color:#4f6348;}",
+      ".zp-input,.zp-select,.zp-textarea{width:100%;box-sizing:border-box;border:1px solid #c3d1b9;border-radius:6px;padding:7px 9px;font-size:13px;color:#243020;background:#fcfdfb;font-family:inherit;}",
+      ".zp-input:focus,.zp-select:focus,.zp-textarea:focus{outline:2px solid rgba(107,142,90,0.35);border-color:#6b8e5a;}",
+      ".zp-textarea{min-height:56px;resize:vertical;line-height:1.5;}",
+      ".zp-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 13px;min-height:36px;font-size:13px;font-weight:600;border-radius:6px;border:1px solid #c3d1b9;background:#ffffff;color:#2d4026;cursor:pointer;white-space:nowrap;font-family:inherit;transition:background-color 140ms ease,border-color 140ms ease !important;}",
+      ".zp-btn:hover:not(:disabled){background:#eef4e9;border-color:#8aa679;}",
+      ".zp-btn:disabled{opacity:0.55;cursor:not-allowed;}",
+      ".zp-btn-primary{background:#5d824b;border-color:#537542;color:#ffffff;}",
+      ".zp-btn-primary:hover:not(:disabled){background:#4f703f;border-color:#456337;}",
+      ".zp-btn-rose{background:#aa5064;border-color:#964355;color:#ffffff;}",
+      ".zp-btn-rose:hover:not(:disabled){background:#954355;border-color:#813848;}",
+      ".zp-btn-sm{min-height:29px;padding:3px 9px;font-size:12px;font-weight:500;}",
+      ".zp-topic-btn{min-height:26px;padding:2px 8px;font-size:12px;border-radius:5px;border:1px solid #d5e0cd;background:#f4f7f1;color:#3d5336;cursor:pointer;font-family:inherit;}",
+      ".zp-topic-btn:hover{background:#e6efe0;border-color:#8aa679;}",
+      ".zp-seg{display:inline-flex;border:1px solid #c3d1b9;border-radius:6px;overflow:hidden;background:#f4f7f1;width:100%;}",
+      ".zp-seg button{flex:1 1 0;border:none;background:transparent;padding:6px 6px;font-size:12px;font-weight:600;color:#4a5e43;cursor:pointer;font-family:inherit;white-space:nowrap;}",
+      ".zp-seg button.zp-seg-active{background:#5d824b;color:#ffffff;}",
+      ".zp-score-summary{font-size:12.5px;color:#2e4226;line-height:1.5;font-variant-numeric:tabular-nums;}",
+      ".zp-missed-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}",
+      ".zp-missed-char{padding:2px 7px;border:1px solid #e6c08c;background:#fdf3e7;color:#8c4e0e;border-radius:4px;font-size:14px;cursor:pointer;font-family:'DFKai-SB','Noto Serif TC',serif;}",
+      ".zp-missed-char:hover{background:#f9e4c8;}"
+    ].join("");
+    document.head.appendChild(style);
+  }
+
+  function buildModalDom() {
+    var existing = document.getElementById("zhuyinPracticeOverlay");
+    if (existing) return existing;
+
+    var overlay = document.createElement("div");
+    overlay.id = "zhuyinPracticeOverlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "zpTitleEl");
+    overlay.setAttribute("lang", "zh-Hant-TW");
+
+    overlay.innerHTML = [
+      '<div class="zp-dialog" role="document">',
+      '  <div class="zp-header">',
+      '    <div class="zp-header-left">',
+      '      <h2 class="zp-title" id="zpTitleEl">清晨花園</h2>',
+      '      <span class="zp-meta" id="zpMetaEl">12 × 9 直書注音格 · 78 字 · 第 1 / 1 頁</span>',
+      '    </div>',
+      '    <div class="zp-header-actions">',
+      '      <button type="button" class="zp-btn zp-btn-sm zp-btn-primary" id="zpDownloadBtn">下載練習單 (PNG)</button>',
+      '      <button type="button" class="zp-btn zp-btn-sm" id="zpCloseBtn" aria-label="關閉練習視窗">關閉</button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="zp-body">',
+      '    <div class="zp-banner zp-error" id="zpErrorBanner" role="alert"></div>',
+      '    <div class="zp-banner zp-info" id="zpInfoBanner" role="status"></div>',
+      '    <div class="zp-sheet-wrap">',
+      '      <div class="zp-sheet-head">',
+      '        <span id="zpSheetHint">直書右起（由右至左、由上而下）· 點擊任意字格可單字發音</span>',
+      '        <div class="zp-row" id="zpPagerWrap" style="display:none;">',
+      '          <button type="button" class="zp-btn zp-btn-sm" id="zpPrevPageBtn">上一頁</button>',
+      '          <span class="zp-meta" id="zpPageLabel">1 / 1</span>',
+      '          <button type="button" class="zp-btn zp-btn-sm" id="zpNextPageBtn">下一頁</button>',
+      '        </div>',
+      '      </div>',
+      '      <div class="zp-grid-frame" id="zpGridFrame" data-testid="zhuyin-grid"></div>',
+      '    </div>',
+      '    <div class="zp-deck">',
+      '      <section class="zp-panel" aria-label="AI 故事與注音生成">',
+      '        <h3 class="zp-panel-title"><span>1. AI 生成故事與注音</span><button type="button" class="zp-btn zp-btn-sm" id="zpResetDefaultBtn">還原範例</button></h3>',
+      '        <label class="zp-label" for="zpTopicInput">故事主題</label>',
+      '        <input type="text" class="zp-input" id="zpTopicInput" maxlength="60" placeholder="例如：小貓咪去海邊" value="清晨花園" />',
+      '        <div class="zp-row" id="zpQuickTopics"></div>',
+      '        <div class="zp-seg" role="group" aria-label="難度選擇" id="zpLevelSeg">',
+      '          <button type="button" data-level="easy">低年級</button>',
+      '          <button type="button" data-level="medium" class="zp-seg-active">中年級</button>',
+      '          <button type="button" data-level="hard">高年級</button>',
+      '        </div>',
+      '        <button type="button" class="zp-btn zp-btn-primary" id="zpGenerateBtn">AI 生成新故事與注音</button>',
+      '      </section>',
+      '      <section class="zp-panel" aria-label="瀏覽器語音朗讀">',
+      '        <h3 class="zp-panel-title"><span>2. 語音朗讀（免費內建）</span><span class="zp-meta" id="zpTtsStateLabel">就緒</span></h3>',
+      '        <div class="zp-row" style="flex-wrap:nowrap;">',
+      '          <div style="flex:1 1 62%;min-width:0;">',
+      '            <label class="zp-label" for="zpVoiceSelect">瀏覽器語音</label>',
+      '            <select class="zp-select" id="zpVoiceSelect">',
+      '              <option value="">自動選擇最佳台灣國語</option>',
+      '            </select>',
+      '          </div>',
+      '          <div style="flex:1 1 38%;min-width:0;">',
+      '            <label class="zp-label" for="zpRateSelect">語速</label>',
+      '            <select class="zp-select" id="zpRateSelect">',
+      '              <option value="0.7">0.7× 很慢</option>',
+      '              <option value="0.85">0.85× 慢速</option>',
+      '              <option value="1" selected>1.0× 正常</option>',
+      '              <option value="1.15">1.15× 稍快</option>',
+      '              <option value="1.3">1.3× 快速</option>',
+      '            </select>',
+      '          </div>',
+      '        </div>',
+      '        <div class="zp-row">',
+      '          <button type="button" class="zp-btn zp-btn-primary" id="zpReadStoryBtn" style="flex:1 1 auto;">朗讀整篇故事</button>',
+      '          <button type="button" class="zp-btn" id="zpStopAudioBtn">停止</button>',
+      '        </div>',
+      '        <span class="zp-meta" style="line-height:1.45;">使用瀏覽器內建中文語音朗讀，完全免費、免 API 費用。</span>',
+      '      </section>',
+      '      <section class="zp-panel" aria-label="瀏覽器語音辨識跟讀">',
+      '        <h3 class="zp-panel-title"><span>3. 語音辨識跟讀（免費內建）</span><span class="zp-meta" id="zpRecStateLabel">待命</span></h3>',
+      '        <div class="zp-row">',
+      '          <button type="button" class="zp-btn zp-btn-rose" id="zpRecordBtn" style="flex:1 1 auto;">開始跟讀辨識</button>',
+      '          <button type="button" class="zp-btn" id="zpCompareBtn">比對發音</button>',
+      '          <button type="button" class="zp-btn zp-btn-sm" id="zpClearCheckBtn">清除標記</button>',
+      '        </div>',
+      '        <textarea class="zp-textarea" id="zpTranscriptInput" aria-label="語音辨識結果文字" placeholder="按下「開始跟讀辨識」直接對麥克風唸（建議使用 Chrome／Edge），辨識結果會即時顯示並轉繁體比對。"></textarea>',
+      '        <div class="zp-score-summary" id="zpScoreSummary"></div>',
+      '      </section>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join("");
+
+    document.body.appendChild(overlay);
+    bindModalEvents(overlay);
+    return overlay;
+  }
+
+  function setBanner(type, message) {
+    var errEl = document.getElementById("zpErrorBanner");
+    var infoEl = document.getElementById("zpInfoBanner");
+    if (errEl) {
+      errEl.textContent = type === "error" ? (message || "") : "";
+      errEl.classList.toggle("zp-show", type === "error" && !!message);
+    }
+    if (infoEl) {
+      infoEl.textContent = type === "info" ? (message || "") : "";
+      infoEl.classList.toggle("zp-show", type === "info" && !!message);
+    }
+  }
+
+  function renderQuickTopics() {
+    var wrap = document.getElementById("zpQuickTopics");
+    if (!wrap || wrap.dataset.ready) return;
+    wrap.dataset.ready = "1";
+    QUICK_TOPICS.forEach(function (topic) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "zp-topic-btn";
+      btn.textContent = topic;
+      btn.addEventListener("click", function () {
+        var inp = document.getElementById("zpTopicInput");
+        if (inp) inp.value = topic;
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderHeaderMeta() {
+    var titleEl = document.getElementById("zpTitleEl");
+    var metaEl = document.getElementById("zpMetaEl");
+    var pagerWrap = document.getElementById("zpPagerWrap");
+    var pageLabel = document.getElementById("zpPageLabel");
+    var prevBtn = document.getElementById("zpPrevPageBtn");
+    var nextBtn = document.getElementById("zpNextPageBtn");
+    var levelText = state.level === "easy" ? "低年級" : (state.level === "hard" ? "高年級" : "中年級");
+    var count = state.layout ? state.layout.cells.length : 0;
+    var pageCount = state.layout ? state.layout.pageCount : 1;
+    if (titleEl) titleEl.textContent = state.title || "注音練習";
+    if (metaEl) metaEl.textContent = "12 × 9 直書注音格 · " + count + " 字 · " + levelText + " · 第 " + (state.page + 1) + " / " + pageCount + " 頁";
+    if (pagerWrap) pagerWrap.style.display = pageCount > 1 ? "flex" : "none";
+    if (pageLabel) pageLabel.textContent = (state.page + 1) + " / " + pageCount;
+    if (prevBtn) prevBtn.disabled = state.page <= 0;
+    if (nextBtn) nextBtn.disabled = state.page >= pageCount - 1;
+  }
+
+  function renderGrid() {
+    var grid = document.getElementById("zpGridFrame");
+    if (!grid || !state.layout) return;
+    renderHeaderMeta();
+
+    var pageCells = state.layout.pages[state.page] || [];
+    var lookup = {};
+    for (var k = 0; k < pageCells.length; k++) {
+      var pc = pageCells[k];
+      lookup[pc.colFromRight + ":" + pc.row] = pc;
+    }
+
+    var frag = document.createDocumentFragment();
+    // Visual rows top-to-bottom (0..8), visual columns left-to-right (colFromRight = 11..0)
+    for (var r = 0; r < GRID_ROWS; r++) {
+      for (var cLeft = 0; cLeft < GRID_COLS; cLeft++) {
+        var colFromRight = (GRID_COLS - 1) - cLeft;
+        var data = lookup[colFromRight + ":" + r] || null;
+        var cellEl = document.createElement(data ? "button" : "div");
+        if (data) cellEl.type = "button";
+        cellEl.className = "zp-cell";
+        if (cLeft === GRID_COLS - 1) cellEl.classList.add("zp-last-col");
+        if (r === GRID_ROWS - 1) cellEl.classList.add("zp-last-row");
+
+        if (data) {
+          cellEl.classList.add("zp-filled");
+          cellEl.setAttribute("data-cell-index", String(data.index));
+          cellEl.setAttribute("data-col-right", String(data.colFromRight));
+          cellEl.setAttribute("data-row", String(data.row));
+          var ariaLabel = data.isPunctuation
+            ? ("標點 " + data.char)
+            : (data.char + (data.zhuyinRaw ? ("，" + data.zhuyinRaw) : "") + "，點擊發音");
+          cellEl.setAttribute("aria-label", ariaLabel);
+          if (state.activeIndex === data.index) cellEl.classList.add("zp-active");
+          if (state.speakingIndex === data.index) cellEl.classList.add("zp-speaking");
+          var st = state.statuses[data.index];
+          if (st === "correct") cellEl.classList.add("zp-correct");
+          if (st === "missed") cellEl.classList.add("zp-missed");
+
+          if (st === "correct" || st === "missed") {
+            var tag = document.createElement("span");
+            tag.className = "zp-cell-status-tag";
+            tag.textContent = st === "correct" ? "✓" : "!";
+            cellEl.appendChild(tag);
+          }
+
+          (function (item) {
+            cellEl.addEventListener("click", function () {
+              state.activeIndex = item.index;
+              renderGrid();
+              if (!item.isPunctuation) {
+                var hint = document.getElementById("zpSheetHint");
+                if (hint) {
+                  hint.textContent = "目前點選：" + item.char + (item.zhuyinRaw ? ("（" + item.zhuyinRaw + "）") : "");
+                }
+                speakText(item.char, "char", item.index);
+              }
+            });
+          })(data);
+        }
+
+        var charBox = document.createElement("div");
+        charBox.className = "zp-char-box";
+        if (data) {
+          var charSpan = document.createElement("span");
+          charSpan.className = data.isPunctuation ? "zp-char zp-punct" : "zp-char";
+          charSpan.textContent = data.char;
+          charBox.appendChild(charSpan);
+        }
+
+        var rail = document.createElement("div");
+        rail.className = "zp-zhuyin-rail";
+        if (data && !data.isPunctuation && data.symbols && data.symbols.length > 0) {
+          var pair = document.createElement("div");
+          var hasSideTone = !data.isLightTone && !!data.tone;
+          pair.className = hasSideTone ? "zp-zhuyin-pair zp-has-side-tone" : "zp-zhuyin-pair";
+
+          if (data.isLightTone) {
+            var dot = document.createElement("span");
+            dot.className = "zp-tone-light";
+            dot.textContent = "˙";
+            pair.appendChild(dot);
+          }
+          for (var sIdx = 0; sIdx < data.symbols.length; sIdx++) {
+            var sym = document.createElement("span");
+            sym.textContent = data.symbols[sIdx];
+            pair.appendChild(sym);
+          }
+          if (hasSideTone) {
+            var side = document.createElement("span");
+            side.className = "zp-tone-side";
+            side.textContent = data.tone;
+            side.style.top = data.symbols.length === 1 ? "42%" : (data.symbols.length === 3 ? "64%" : "52%");
+            pair.appendChild(side);
+          }
+          rail.appendChild(pair);
+        }
+
+        cellEl.appendChild(charBox);
+        cellEl.appendChild(rail);
+        frag.appendChild(cellEl);
+      }
+    }
+
+    grid.innerHTML = "";
+    grid.appendChild(frag);
+  }
+
+  function renderScoreSummary(res) {
+    var box = document.getElementById("zpScoreSummary");
+    if (!box) return;
+    if (!res) {
+      box.innerHTML = "";
+      return;
+    }
+    var summary = document.createElement("div");
+    summary.textContent = "正確率 " + res.accuracyPercent + "% · 讀對 " + res.matchedCount + " / " + res.totalCount + " 字 · 漏唸/待加強 " + res.missedChars.length + " 字";
+    box.innerHTML = "";
+    box.appendChild(summary);
+
+    if (res.missedChars.length > 0) {
+      var list = document.createElement("div");
+      list.className = "zp-missed-list";
+      var seen = {};
+      res.missedChars.forEach(function (ch) {
+        if (seen[ch]) return;
+        seen[ch] = true;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "zp-missed-char";
+        b.textContent = ch;
+        b.title = "點擊聽「" + ch + "」的發音";
+        b.addEventListener("click", function () { speakText(ch, "char", -1); });
+        list.appendChild(b);
+      });
+      box.appendChild(list);
+    }
+  }
+
+  function applyComparison(res) {
+    state.lastComparison = res;
+    state.statuses = {};
+    if (res && Array.isArray(res.details) && state.layout) {
+      for (var i = 0; i < res.details.length && i < state.layout.cells.length; i++) {
+        var d = res.details[i];
+        if (d.status === "correct" || d.status === "missed") {
+          state.statuses[state.layout.cells[i].index] = d.status;
+        }
+      }
+    }
+    renderGrid();
+    renderScoreSummary(res);
+  }
+
+  function stopAllAudio() {
+    if (state.audioEl) {
+      try { state.audioEl.pause(); state.audioEl.currentTime = 0; } catch (e) {}
+    }
+    if (typeof window.speechSynthesis !== "undefined") {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    state.ttsPlaying = false;
+    state.speakingIndex = -1;
+    var lbl = document.getElementById("zpTtsStateLabel");
+    if (lbl && !state.ttsLoading) lbl.textContent = "就緒";
+    renderGrid();
+  }
+
+  function populateBrowserVoices() {
+    var sel = document.getElementById("zpVoiceSelect");
+    if (!sel || typeof window.speechSynthesis === "undefined") return;
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+    var zhVoices = voices.filter(function (v) { return /zh|cmn|yue/i.test(v.lang || ""); });
+    zhVoices.sort(function (a, b) {
+      var aTw = /zh[-_]?TW/i.test(a.lang || "") ? 0 : 1;
+      var bTw = /zh[-_]?TW/i.test(b.lang || "") ? 0 : 1;
+      if (aTw !== bTw) return aTw - bTw;
+      return String(a.name || "").localeCompare(String(b.name || ""));
+    });
+    var prev = sel.value;
+    sel.innerHTML = "";
+    var autoOpt = document.createElement("option");
+    autoOpt.value = "";
+    autoOpt.textContent = zhVoices.length > 0 ? "自動選擇最佳台灣國語" : "瀏覽器預設中文（zh-TW）";
+    sel.appendChild(autoOpt);
+    zhVoices.forEach(function (v) {
+      var opt = document.createElement("option");
+      opt.value = v.name;
+      opt.textContent = v.name + " (" + v.lang + ")";
+      sel.appendChild(opt);
+    });
+    if (prev && zhVoices.some(function (v) { return v.name === prev; })) {
+      sel.value = prev;
+    }
+  }
+
+  function speakWithBrowser(text, rate, preferredName) {
+    return new Promise(function (resolve, reject) {
+      if (typeof window.speechSynthesis === "undefined") {
+        reject(new Error("此瀏覽器不支援內建語音朗讀，建議改用 Chrome、Edge 或 Safari。"));
+        return;
+      }
+      var utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-TW";
+      utter.rate = rate;
+      var voices = [];
+      try { voices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+      var chosen = null;
+      if (preferredName) {
+        chosen = voices.find(function (v) { return v.name === preferredName; }) || null;
+      }
+      if (!chosen) {
+        chosen = voices.find(function (v) { return /zh[-_]?TW/i.test(v.lang || "") && /google|microsoft|meijia|hsiao|yating/i.test(v.name || ""); }) ||
+                 voices.find(function (v) { return /zh[-_]?TW/i.test(v.lang || ""); }) ||
+                 voices.find(function (v) { return /zh/i.test(v.lang || ""); }) ||
+                 null;
+      }
+      if (chosen) {
+        utter.voice = chosen;
+        utter.lang = chosen.lang || "zh-TW";
+      }
+      utter.onend = function () { resolve(); };
+      utter.onerror = function (ev) {
+        if (ev && (ev.error === "canceled" || ev.error === "interrupted")) {
+          resolve();
+          return;
+        }
+        reject(new Error((ev && ev.error) || "語音播放失敗"));
+      };
+      window.speechSynthesis.speak(utter);
+    });
+  }
+
+  async function speakText(text, mode, highlightIdx) {
+    if (!text || !text.trim()) return;
+    stopAllAudio();
+    setBanner("", "");
+
+    var voiceSel = document.getElementById("zpVoiceSelect");
+    var rateSel = document.getElementById("zpRateSelect");
+    var stateLbl = document.getElementById("zpTtsStateLabel");
+
+    var preferredName = voiceSel ? voiceSel.value : "";
+    var rate = rateSel ? (Number(rateSel.value) || 1) : 1;
+
+    state.speakingIndex = highlightIdx >= 0 ? highlightIdx : -1;
+    state.ttsPlaying = true;
+    if (stateLbl) stateLbl.textContent = "朗讀中";
+    renderGrid();
+
+    try {
+      await speakWithBrowser(text, rate, preferredName);
+    } catch (err) {
+      setBanner("error", "瀏覽器語音播放失敗：" + (err && err.message ? err.message : "請確認系統已安裝中文語音包"));
+    } finally {
+      state.ttsPlaying = false;
+      state.speakingIndex = -1;
+      if (stateLbl) stateLbl.textContent = "就緒";
+      renderGrid();
+    }
+  }
+
+  async function generateStory() {
+    if (state.generating) return;
+    stopAllAudio();
+    setBanner("", "");
+
+    var topicEl = document.getElementById("zpTopicInput");
+    var genBtn = document.getElementById("zpGenerateBtn");
+    var topic = topicEl ? topicEl.value.trim() : "";
+
+    state.generating = true;
+    if (genBtn) {
+      genBtn.disabled = true;
+      genBtn.textContent = "AI 生成故事與注音中…";
+    }
+    setBanner("info", "正在請 AI 創作故事並逐字標註台灣教育部注音，約需數秒…");
+
+    try {
+      var data;
+      if (isRealGasHost()) {
+        data = await callGasPractice("generatePracticeStoryForStudent", [topic, state.level]);
+        if (!data || !data.success || !Array.isArray(data.tokens)) {
+          throw new Error((data && data.message) || "生成故事失敗");
+        }
+        data.layout = buildLayoutLocal(data.tokens);
+      } else {
+        var res = await fetch("/api/practice/story", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic: topic, level: state.level })
+        });
+        data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.layout || !Array.isArray(data.layout.cells)) {
+          throw new Error(data.error || ("生成故事失敗（HTTP " + res.status + "）"));
+        }
+      }
+      state.title = normTwString(data.title || topic || "AI 故事練習");
+      state.topic = data.topic || topic;
+      state.level = data.level || state.level;
+      state.layout = data.layout;
+      state.page = 0;
+      state.activeIndex = -1;
+      state.statuses = {};
+      state.lastComparison = null;
+      renderGrid();
+      renderScoreSummary(null);
+      setBanner("info", "已產生「" + state.title + "」，共 " + data.layout.cells.length + " 格，並自動排入直書注音格。");
+    } catch (err) {
+      setBanner("error", err && err.message ? err.message : "生成故事失敗，請稍後再試。");
+    } finally {
+      state.generating = false;
+      if (genBtn) {
+        genBtn.disabled = false;
+        genBtn.textContent = "AI 生成新故事與注音";
+      }
+    }
+  }
+
+  async function restoreDefaultStory() {
+    stopAllAudio();
+    setBanner("", "");
+    try {
+      if (isRealGasHost()) {
+        state.title = DEFAULT_STORY.title;
+        state.level = DEFAULT_STORY.level;
+        state.topic = DEFAULT_STORY.topic;
+        state.layout = buildLayoutLocal(DEFAULT_STORY.tokens);
+      } else {
+        var res = await fetch("/api/practice/default", { cache: "no-store" });
+        if (res.ok) {
+          var data = await res.json();
+          if (data && data.layout) {
+            state.title = data.title || DEFAULT_STORY.title;
+            state.level = data.level || DEFAULT_STORY.level;
+            state.topic = data.topic || DEFAULT_STORY.topic;
+            state.layout = data.layout;
+          }
+        } else {
+          state.title = DEFAULT_STORY.title;
+          state.level = DEFAULT_STORY.level;
+          state.topic = DEFAULT_STORY.topic;
+          state.layout = buildLayoutLocal(DEFAULT_STORY.tokens);
+        }
+      }
+    } catch (e) {
+      state.title = DEFAULT_STORY.title;
+      state.level = DEFAULT_STORY.level;
+      state.topic = DEFAULT_STORY.topic;
+      state.layout = buildLayoutLocal(DEFAULT_STORY.tokens);
+    }
+    var topicEl = document.getElementById("zpTopicInput");
+    if (topicEl) topicEl.value = state.topic;
+    state.page = 0;
+    state.activeIndex = -1;
+    state.statuses = {};
+    state.lastComparison = null;
+    updateLevelSeg();
+    renderGrid();
+    renderScoreSummary(null);
+    setBanner("info", "已載入範例故事「清晨花園」。");
+  }
+
+  function updateLevelSeg() {
+    var seg = document.getElementById("zpLevelSeg");
+    if (!seg) return;
+    seg.querySelectorAll("button[data-level]").forEach(function (b) {
+      b.classList.toggle("zp-seg-active", b.getAttribute("data-level") === state.level);
+    });
+  }
+
+  function stopMediaTracks() {
+    if (state.mediaStream) {
+      state.mediaStream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
+      state.mediaStream = null;
+    }
+    if (state.recTimer) {
+      window.clearInterval(state.recTimer);
+      state.recTimer = null;
+    }
+  }
+
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onloadend = function () {
+        var res = String(reader.result || "");
+        var comma = res.indexOf(",");
+        resolve(comma >= 0 ? res.slice(comma + 1) : res);
+      };
+      reader.onerror = function () { reject(new Error("讀取錄音檔失敗")); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function setRecUi() {
+    var btn = document.getElementById("zpRecordBtn");
+    var lbl = document.getElementById("zpRecStateLabel");
+    if (state.recording) {
+      if (btn) { btn.disabled = false; btn.textContent = "停止辨識 (" + state.recSeconds + "s)"; }
+      if (lbl) lbl.textContent = "辨識中";
+    } else {
+      if (btn) { btn.disabled = false; btn.textContent = "開始跟讀辨識"; }
+      if (lbl) lbl.textContent = "待命";
+    }
+  }
+
+  async function toggleRecognition() {
+    setBanner("", "");
+    var transcriptEl = document.getElementById("zpTranscriptInput");
+
+    if (state.recording) {
+      if (state.speechRec) {
+        try { state.speechRec.stop(); } catch (e) {}
+        state.speechRec = null;
+      }
+      state.recording = false;
+      stopMediaTracks();
+      setRecUi();
+      if (transcriptEl && transcriptEl.value.trim()) {
+        var normDone = normTwString(transcriptEl.value.trim());
+        transcriptEl.value = normDone;
+        applyComparison(compareSpokenLocal(state.layout ? state.layout.plainText : "", normDone));
+      }
+      return;
+    }
+
+    var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setBanner("error", "此瀏覽器不支援免費內建語音辨識（SpeechRecognition），建議使用 Chrome 或 Edge；也可在文字框手動輸入文字後點「比對發音」。");
+      return;
+    }
+
+    try {
+      var rec = new SpeechRec();
+      rec.lang = "zh-TW";
+      rec.continuous = true;
+      rec.interimResults = true;
+      var finalText = "";
+      rec.onresult = function (ev) {
+        var interim = "";
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var resItem = ev.results[i];
+          if (resItem.isFinal) {
+            finalText += resItem[0].transcript;
+          } else {
+            interim += resItem[0].transcript;
+          }
+        }
+        var combined = normTwString((finalText + interim).trim());
+        if (transcriptEl) transcriptEl.value = combined;
+        applyComparison(compareSpokenLocal(state.layout ? state.layout.plainText : "", combined));
+      };
+      rec.onerror = function (ev) {
+        var code = (ev && ev.error) || "";
+        var msg = code === "not-allowed"
+          ? "未取得麥克風權限，請在瀏覽器網址列允許麥克風後再試。"
+          : code === "no-speech"
+            ? "沒有偵測到聲音，請靠近麥克風再唸一次。"
+            : ("語音辨識錯誤：" + (code || "請再試一次"));
+        setBanner("error", msg);
+        state.recording = false;
+        state.speechRec = null;
+        stopMediaTracks();
+        setRecUi();
+      };
+      rec.onend = function () {
+        state.recording = false;
+        state.speechRec = null;
+        stopMediaTracks();
+        setRecUi();
+      };
+      state.speechRec = rec;
+      state.recording = true;
+      state.recSeconds = 0;
+      if (transcriptEl) transcriptEl.value = "";
+      state.recTimer = window.setInterval(function () { state.recSeconds++; setRecUi(); }, 1000);
+      setRecUi();
+      rec.start();
+    } catch (err) {
+      setBanner("error", "無法啟動瀏覽器內建語音辨識，請確認已允許麥克風權限。");
+      state.recording = false;
+      stopMediaTracks();
+      setRecUi();
+    }
+  }
+
+  async function downloadPracticeSheetPng() {
+    if (!state.layout) return;
+    var dlBtn = document.getElementById("zpDownloadBtn");
+    if (dlBtn) {
+      dlBtn.disabled = true;
+      dlBtn.textContent = "產生圖檔中…";
+    }
+    setBanner("", "");
+
+    try {
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (e) {}
+      }
+
+      var cols = GRID_COLS;
+      var rows = GRID_ROWS;
+      var cellW = 192;
+      var cellH = 148;
+      var charRatio = 0.68;
+      var padX = 72;
+      var padTop = 98;
+      var padBottom = 64;
+      var gridW = cols * cellW;
+      var gridH = rows * cellH;
+      var canvasW = gridW + padX * 2;
+      var canvasH = gridH + padTop + padBottom;
+
+      var canvas = document.createElement("canvas");
+      canvas.width = canvasW;
+      canvas.height = canvasH;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("瀏覽器不支援畫布匯出功能");
+
+      // Crisp paper white background
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvasW, canvasH);
+
+      // Subtle header title & page metadata above the grid
+      var titleText = String(state.title || "注音練習").trim();
+      var pageCount = state.layout.pageCount || 1;
+      var levelText = state.level === "easy" ? "低年級" : (state.level === "hard" ? "高年級" : "中年級");
+      ctx.fillStyle = "#2c3d26";
+      ctx.font = '700 34px "Noto Serif TC", "DFKai-SB", "BiauKai", serif';
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "right";
+      ctx.fillText(titleText, padX + gridW, 52);
+
+      ctx.fillStyle = "#5c6f55";
+      ctx.font = '400 20px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = "left";
+      ctx.fillText("直書右起 · 12 × 9 注音格 · " + levelText + " · 第 " + (state.page + 1) + " / " + pageCount + " 頁", padX, 54);
+
+      var pageCells = state.layout.pages[state.page] || [];
+      var lookup = {};
+      for (var k = 0; k < pageCells.length; k++) {
+        var pc = pageCells[k];
+        lookup[pc.colFromRight + ":" + pc.row] = pc;
+      }
+
+      // Draw every cell in the 12x9 grid
+      for (var r = 0; r < rows; r++) {
+        for (var cLeft = 0; cLeft < cols; cLeft++) {
+          var x = padX + cLeft * cellW;
+          var y = padTop + r * cellH;
+          var charW = cellW * charRatio;
+          var railW = cellW - charW;
+          var railX = x + charW;
+
+          // Subtle light sage dashed crosshairs inside character box
+          ctx.save();
+          ctx.strokeStyle = "#c8d7be";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(x + charW / 2, y);
+          ctx.lineTo(x + charW / 2, y + cellH);
+          ctx.moveTo(x, y + cellH / 2);
+          ctx.lineTo(railX, y + cellH / 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Divider between character box and Zhuyin rail
+          ctx.strokeStyle = "#88a477";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(railX, y);
+          ctx.lineTo(railX, y + cellH);
+          ctx.stroke();
+
+          // Draw character and vertical Zhuyin
+          var colFromRight = (cols - 1) - cLeft;
+          var data = lookup[colFromRight + ":" + r];
+          if (data) {
+            ctx.fillStyle = "#b4586c";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = data.isPunctuation
+              ? '400 72px "DFKai-SB", "BiauKai", "Kaiti TC", "CWTeXKai", "Noto Serif TC", serif'
+              : '400 84px "DFKai-SB", "BiauKai", "Kaiti TC", "CWTeXKai", "Noto Serif TC", serif';
+            ctx.fillText(data.char, x + charW / 2, y + cellH / 2 + 2);
+
+            if (!data.isPunctuation && data.symbols && data.symbols.length > 0) {
+              var hasSideTone = !data.isLightTone && !!data.tone;
+              var symFontSize = data.symbols.length === 3 ? 28 : 31;
+              var symStep = data.symbols.length === 3 ? 31 : 34;
+              var totalStackH = data.symbols.length * symStep;
+              var lightDotOffset = data.isLightTone ? 16 : 0;
+              var stackCenterX = railX + railW / 2 + (hasSideTone ? -8 : 0);
+              var stackTopY = y + (cellH - (totalStackH + lightDotOffset)) / 2 + lightDotOffset;
+
+              ctx.fillStyle = "#a94f63";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+
+              if (data.isLightTone) {
+                ctx.font = '600 32px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+                ctx.fillText("˙", stackCenterX, stackTopY - 12);
+              }
+
+              ctx.font = '500 ' + symFontSize + 'px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+              for (var sIdx = 0; sIdx < data.symbols.length; sIdx++) {
+                var symY = stackTopY + symStep / 2 + sIdx * symStep;
+                ctx.fillText(data.symbols[sIdx], stackCenterX, symY);
+              }
+
+              if (hasSideTone) {
+                var toneRatio = data.symbols.length === 1 ? 0.42 : (data.symbols.length === 3 ? 0.64 : 0.52);
+                var toneY = stackTopY + totalStackH * toneRatio;
+                ctx.font = '600 28px "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+                ctx.fillText(data.tone, stackCenterX + symFontSize * 0.68, toneY);
+              }
+            }
+          }
+
+          // Cell solid sage borders
+          ctx.strokeStyle = "#88a477";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, cellW, cellH);
+        }
+      }
+
+      // Outer sage green border
+      ctx.strokeStyle = "#7c9a6a";
+      ctx.lineWidth = 3.5;
+      ctx.strokeRect(padX, padTop, gridW, gridH);
+
+      var safeFile = titleText.replace(/[\\/:*?"<>|\s]+/g, "_") || "zhuyin_practice";
+      var fileName = safeFile + "-注音練習單" + (pageCount > 1 ? ("-第" + (state.page + 1) + "頁") : "") + ".png";
+
+      var blob = await new Promise(function (resolve) {
+        if (canvas.toBlob) {
+          canvas.toBlob(function (b) { resolve(b); }, "image/png");
+        } else {
+          resolve(null);
+        }
+      });
+
+      var downloadUrl = blob ? URL.createObjectURL(blob) : canvas.toDataURL("image/png");
+      var link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      if (blob) {
+        window.setTimeout(function () { URL.revokeObjectURL(downloadUrl); }, 2000);
+      }
+
+      setBanner(
+        "info",
+        "已下載高解析度練習單「" + fileName + "」" + (pageCount > 1 ? "（可切換到其他頁繼續下載）" : "。")
+      );
+    } catch (err) {
+      setBanner("error", "下載失敗：" + (err && err.message ? err.message : "請稍後再試。"));
+    } finally {
+      if (dlBtn) {
+        dlBtn.disabled = false;
+        dlBtn.textContent = "下載練習單 (PNG)";
+      }
+    }
+  }
+
+  function bindModalEvents(overlay) {
+    overlay.addEventListener("click", function (ev) {
+      if (ev.target === overlay) closePractice();
+    });
+    document.getElementById("zpCloseBtn").addEventListener("click", closePractice);
+    document.getElementById("zpDownloadBtn").addEventListener("click", function () { downloadPracticeSheetPng(); });
+    document.getElementById("zpGenerateBtn").addEventListener("click", function () { generateStory(); });
+    document.getElementById("zpResetDefaultBtn").addEventListener("click", function () { restoreDefaultStory(); });
+    document.getElementById("zpReadStoryBtn").addEventListener("click", function () {
+      if (state.layout && state.layout.plainText) speakText(state.layout.plainText, "story", -1);
+    });
+    document.getElementById("zpStopAudioBtn").addEventListener("click", stopAllAudio);
+    document.getElementById("zpRecordBtn").addEventListener("click", function () { toggleRecognition(); });
+    document.getElementById("zpCompareBtn").addEventListener("click", function () {
+      var transcriptEl = document.getElementById("zpTranscriptInput");
+      var spoken = transcriptEl ? normTwString(transcriptEl.value.trim()) : "";
+      if (transcriptEl && spoken) transcriptEl.value = spoken;
+      if (!spoken) {
+        setBanner("error", "請先錄音辨識或輸入朗讀文字，再按比對發音。");
+        return;
+      }
+      setBanner("", "");
+      applyComparison(compareSpokenLocal(state.layout ? state.layout.plainText : "", spoken));
+    });
+    document.getElementById("zpClearCheckBtn").addEventListener("click", function () {
+      state.statuses = {};
+      state.lastComparison = null;
+      var transcriptEl = document.getElementById("zpTranscriptInput");
+      if (transcriptEl) transcriptEl.value = "";
+      renderGrid();
+      renderScoreSummary(null);
+      setBanner("", "");
+    });
+    document.getElementById("zpPrevPageBtn").addEventListener("click", function () {
+      if (state.page > 0) { state.page--; renderGrid(); }
+    });
+    document.getElementById("zpNextPageBtn").addEventListener("click", function () {
+      if (state.layout && state.page < state.layout.pageCount - 1) { state.page++; renderGrid(); }
+    });
+    document.getElementById("zpLevelSeg").addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button[data-level]");
+      if (!btn) return;
+      state.level = btn.getAttribute("data-level") || "medium";
+      updateLevelSeg();
+      renderHeaderMeta();
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && overlay.classList.contains("zp-open")) {
+        closePractice();
+      }
+    });
+  }
+
+  function openPractice() {
+    injectPracticeStyles();
+    var overlay = buildModalDom();
+    renderQuickTopics();
+    populateBrowserVoices();
+    if (typeof window.speechSynthesis !== "undefined" && !window.__zpVoicesHooked) {
+      window.__zpVoicesHooked = true;
+      try { window.speechSynthesis.addEventListener("voiceschanged", populateBrowserVoices); } catch (e) {}
+    }
+    if (!state.layout) {
+      state.layout = buildLayoutLocal(DEFAULT_STORY.tokens);
+    }
+    updateLevelSeg();
+    renderGrid();
+    overlay.classList.add("zp-open");
+    document.body.style.overflow = "hidden";
+    setBanner("", "");
+  }
+
+  function closePractice() {
+    stopAllAudio();
+    if (state.speechRec) { try { state.speechRec.stop(); } catch (e) {} state.speechRec = null; }
+    if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") { try { state.mediaRecorder.stop(); } catch (e) {} }
+    stopMediaTracks();
+    state.recording = false;
+    setRecUi();
+    var overlay = document.getElementById("zhuyinPracticeOverlay");
+    if (overlay) overlay.classList.remove("zp-open");
+    document.body.style.overflow = "";
+  }
+
+  function syncPracticeButtonText() {
+    var btn = document.getElementById("openPracticeModalBtn");
+    if (!btn) return;
+    var span = btn.querySelector("span");
+    if (span) {
+      span.textContent = getLang() === "zh" ? "📖 閱讀與注音練習" : "📖 Reading & Zhuyin Practice";
+    }
+  }
+
+  // Validate script initialization
+  if (typeof window.toggleLanguage === "function" && !window.toggleLanguage.__zpWrapped) {
+    var origToggle = window.toggleLanguage;
+    var wrappedToggle = function () {
+      var ret = origToggle.apply(this, arguments);
+      syncPracticeButtonText();
+      return ret;
+    };
+    wrappedToggle.__zpWrapped = true;
+    window.toggleLanguage = wrappedToggle;
+  }
+
+  window.openZhuyinPractice = openPractice;
+  window.closeZhuyinPractice = closePractice;
+  window.__zhuyinPracticeDebug = { parseZhuyin: parseZhuyin, buildLayoutLocal: buildLayoutLocal, compareSpokenLocal: compareSpokenLocal };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncPracticeButtonText);
+  } else {
+    syncPracticeButtonText();
+  }
+})();
 </script>
 </body>
 </html>
